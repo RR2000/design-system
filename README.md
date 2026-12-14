@@ -38,8 +38,11 @@ tokens/*.json  (W3C design tokens format, light + dark)
 4. Mono (`font.family.mono`, JetBrains Mono) only for figures that get compared, identifiers and technical values,
    code and the small `label-eyebrow` over a figure; text, headings, buttons and numbers inside sentences stay in
    Manrope. Full rule in `explorations/README.md`.
+5. Accent and logo: the monogram `explorations/mark.svg`; the accent colours are still a proposal (variants A and B in
+   `explorations/README.md`).
 
 ## Status
 
-Exploring the visual identity (`explorations/`): Grafite v2 is the base (`explorations/grafite.html`). Tokens in the
+Exploring the visual identity (`explorations/`): Grafite v2 is the base (`explorations/grafite.html`); the accent
+colour (variant A or B) is still to choose. Tokens in the
 W3C format and the build come next.
