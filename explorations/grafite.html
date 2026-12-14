@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafite v2: un sistema per tutte le app</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="base.css">
+<style>
+@font-face{font-family:'Space Mono';src:url('fonts/space-mono-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Mono';src:url('fonts/space-mono-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('fonts/geist-mono.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[data-mono="space"]{--font-family-mono:'Space Mono', ui-monospace, monospace;--font-weight-mono-strong:700;--font-weight-mono-regular:400}
+html[data-mono="plex"]{--font-family-mono:'IBM Plex Mono', ui-monospace, monospace;--font-weight-mono-strong:500;--font-weight-mono-regular:400}
+html[data-mono="geist"]{--font-family-mono:'Geist Mono', ui-monospace, monospace;--font-weight-mono-strong:600;--font-weight-mono-regular:400}
+.skip{position:absolute;left:1rem;top:-4rem;background:var(--color-text);color:var(--color-bg);padding:.6rem 1rem;border-radius:999px;z-index:10}
+.skip:focus{top:1rem}
+.page-head,.part{max-width:76rem;margin:0 auto;padding:0 1.25rem}
+.page-head{padding-top:2.5rem}
+.page-head h1{font-size:clamp(1.6rem,1.2rem + 1.6vw,2.3rem);margin:0 0 .6rem}
+.page-head p,.lede{max-width:48rem;color:var(--color-text-muted);margin:.4rem 0}
+.controls{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin:1rem 0 .5rem}
+.controls fieldset{border:0;padding:0;margin:0}
+.controls legend{font-weight:700;font-size:.9rem;margin-bottom:.3rem;padding:0}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem}
+.pills label{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 1rem;border:1px solid var(--color-border-control);border-radius:999px;cursor:pointer;background:var(--color-bg-surface);font-size:.95rem}
+.pills label:has(input:checked){border-color:var(--color-accent);color:var(--color-accent-text);font-weight:700;background:var(--color-accent-soft)}
+.pills input{accent-color:var(--color-accent);width:1.1rem;height:1.1rem;margin:0}
+.pills input:focus-visible{outline:none}
+.pills label:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:2px}
+.part{margin-top:3rem}
+.part>h2{font-size:clamp(1.35rem,1.1rem + .9vw,1.75rem);margin:0 0 .4rem}
+.part h3{font-size:1.15rem;margin:1.5rem 0 .6rem}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.5rem;align-items:start;margin-top:1rem}
+.screen{min-width:0}
+.screen--wide{grid-column:1/-1}
+.screen-head h3{margin:.1rem 0 .1rem;font-size:1.15rem}
+.screen-kicker{margin:0;font-size:.88rem;color:var(--color-text-muted)}
+.screen-kicker strong{color:var(--color-text)}
+.accent-tag{margin-left:.4rem;padding:.05rem .5rem;border-radius:999px;background:var(--color-accent-soft);color:var(--color-accent-text);font-size:.8rem;font-weight:700}
+.screen-uses{margin:0 0 .6rem;font-size:.85rem;color:var(--color-text-muted)}
+.screen-body{background:var(--color-bg);border:1px dashed var(--color-border-control);border-radius:calc(var(--radius-card) + 6px);padding:clamp(.6rem,2vw,1.25rem)}
+.stack-y{display:grid;gap:var(--space-4);align-content:start;min-width:0}
+.row{display:flex;gap:var(--space-2);align-items:center}
+.wrap{flex-wrap:wrap}
+.row-between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--space-3)}
+.fake-link{color:var(--color-accent-text);text-decoration:underline;text-underline-offset:.18em}
+.row-between.wrap{align-items:center}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--space-4);align-items:start}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--space-3);border-top:1px solid var(--color-border);padding-top:var(--space-3)}
+.card-title{margin:0 0 .3rem;font-size:1.05rem}
+.ds-card--flush>.card-title{padding:var(--space-3) var(--space-4) 0}
+.card-title.flat{margin:0}
+.pad-x{padding:var(--space-2) var(--space-2) var(--space-1) var(--space-4);align-items:center;flex-wrap:wrap}
+.small{font-size:.8rem}
+/* site */
+.site{display:grid;gap:var(--space-6);padding:var(--space-4) clamp(0rem,2vw,var(--space-4))}
+.site-hero{display:flex;gap:var(--space-4);align-items:flex-start;flex-wrap:wrap}
+.site-avatar{width:4.25rem;height:4.25rem;font-size:1.35rem}
+.site-name{font-family:var(--font-family-display);font-weight:600;letter-spacing:-.02em;font-size:clamp(1.8rem,1.3rem + 2vw,2.6rem);line-height:1.1;margin:0}
+.site-lead{font-size:1.15rem;margin:.4rem 0;max-width:40ch}
+.site-links{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin:0}
+.site-links a{display:inline-flex;align-items:center;min-height:44px}
+.cards3{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--space-4)}
+.cards3 p{margin:0 0 .5rem}
+/* phone */
+.phone{max-width:24rem;margin:0 auto;border:10px solid var(--color-text);border-radius:44px;overflow:hidden;background:var(--color-bg)}
+.phone-screen{display:grid;gap:var(--space-3);padding:var(--space-4) var(--space-3) 0}
+.phone-title{margin:0;font-size:1.6rem}
+.weather .ds-stat__value{font-size:2.4rem}
+.phone-action{position:sticky;bottom:0;padding:var(--space-3) 0 var(--space-4);background:linear-gradient(transparent,var(--color-bg) 30%)}
+.ds-media-card{list-style:none}
+/* home */
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:var(--space-3)}
+.tile{display:grid;gap:var(--space-2);align-content:start}
+.tile .ds-disclosure__toggle{justify-self:start;padding:0 .6rem;margin-left:-.6rem}
+.facts{margin:0;display:grid;gap:.3rem;font-size:.9rem;padding-top:.2rem}
+.facts div{display:flex;justify-content:space-between;gap:.5rem;border-top:1px solid var(--color-border);padding-top:.3rem}
+.facts dt{color:var(--color-text-muted)}.facts dd{margin:0}
+/* mail */
+.mail .ds-list__title{display:flex;align-items:center;gap:.45rem;font-weight:500}
+.mail.unread .ds-list__title,.mail.unread .mail-subj{font-weight:800}
+.mail-subj{margin:0;font-size:.95rem}
+.mail-prev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail .ds-list__trail{align-self:start}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--color-accent);flex:none}
+.mail-count{font-family:var(--font-family-text);font-size:.85rem;font-weight:500;letter-spacing:0}
+/* login */
+.login{display:grid;place-items:center;padding:var(--space-4) 0}
+.login-card{width:min(100%,23rem);text-align:center;padding:var(--space-6) var(--space-5)}
+.login-card p{margin:0}
+.login-title{margin:0;font-size:1.6rem}
+.brand{width:3rem;height:3rem;margin:0 auto;border-radius:14px;display:grid;place-items:center;background:var(--color-accent);color:var(--color-text-on-accent);font-family:var(--font-family-display);font-weight:700;font-size:1.2rem}
+.divider{display:flex;align-items:center;gap:.75rem;color:var(--color-text-muted);font-size:.85rem}
+.divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--color-border)}
+#login-msg:empty{display:none}
+#login-msg .ds-alert{text-align:left}
+.spinner{width:1em;height:1em;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin 800ms linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+/* rule, compare, components */
+.rule-grid,.compare,.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.25rem;align-items:start}
+.compare{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.rule-list{margin:0;display:grid;gap:.1rem}
+.rule-list div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem .75rem;align-items:center;padding:.45rem 0;border-top:1px solid var(--color-border)}
+.rule-list dt{flex:1 1 11rem}.rule-list dd{flex:1 1 13rem}
+.rule-list dt{font-size:.9rem;color:var(--color-text-muted)}.rule-list dd{margin:0}
+.rule-list dd .ds-mono{white-space:nowrap}
+.compare .ds-stat__value{font-size:1.6rem}
+.nowrap{white-space:nowrap}
+.specimen{margin:0;font-size:.95rem;overflow-wrap:anywhere}
+.ds-table.mini td{padding:.35rem 0}
+.as-sample{pointer-events:none}
+.focus-demo{outline:2px solid var(--color-focus);outline-offset:2px}
+/* proposal */
+.proposal-flag{display:inline-flex;gap:.5rem;align-items:center;padding:.5rem .9rem;border-radius:12px;background:var(--color-status-info-bg);color:var(--color-status-info-text);margin:.3rem 0}
+.proposal-flag svg{width:1.1rem;height:1.1rem}
+.table-wrap{max-width:100%}
+.ds-table.proposal{background:var(--color-bg-surface);border-radius:var(--radius-card)}
+.ds-table.proposal th,.ds-table.proposal td{vertical-align:top;padding:.7rem .75rem}
+.acc-sample{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.acc-sample .ds-btn,.acc-sample .ds-chip{min-height:36px}
+.acc-sample .ds-chip{background:var(--color-accent-soft);border-color:var(--color-accent);color:var(--color-accent-text)}
+.acc-sample .ds-chip svg{display:block}
+.swatch{display:inline-block;width:1rem;height:1rem;border-radius:4px;background:var(--color-accent);vertical-align:-.15rem;margin-right:.4rem}
+.rejected{padding-left:1.1rem;max-width:60rem}.rejected li{margin:.35rem 0}
+footer.part{margin:3rem auto 4rem;color:var(--color-text-muted);font-size:.9rem}
+@media (max-width: 40rem){
+  .ds-table.proposal thead{display:none}
+  .ds-table.proposal tr{display:grid;padding:.5rem 0;border-bottom:1px solid var(--color-border)}
+  .ds-table.proposal th,.ds-table.proposal td{border:0;padding:.25rem .75rem}
+}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{transition-duration:1ms !important;animation-duration:1ms !important}
+html.reduce-motion .ds-btn:active:not(:disabled){transform:none}
+</style></head>
+<body>
+<a class="skip" href="#content">Salta alle schermate</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<filter id="f-protan"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+<filter id="f-deutan"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.01182 0.04294 0.968881 0 0  0 0 0 1 0"/></filter></svg>
+<header class="page-head">
+<h1>Grafite v2: un sistema per tutte le app</h1>
+<p>Sette schermate di prodotti diversi, fatte solo con i token di <code>tokens.css</code> e i componenti di <code>base.css</code>: nessuna ha stili suoi. Titoli in Space Grotesk, testo in Manrope, cifre e valori tecnici in monospace. Il tema segue il sistema.</p>
+<div class="controls">
+<fieldset><legend>Monospace</legend><div class="pills">
+<label><input type="radio" name="mono" value="jetbrains" checked> JetBrains Mono</label><label><input type="radio" name="mono" value="space"> Space Mono</label><label><input type="radio" name="mono" value="plex"> IBM Plex Mono</label><label><input type="radio" name="mono" value="geist"> Geist Mono</label></div></fieldset>
+<fieldset><legend>Accento (proposta)</legend><div class="pills">
+<label><input type="radio" name="accent" value="violet" checked> Tutto viola</label><label><input type="radio" name="accent" value="per-app"> Uno per app</label><label><input type="radio" name="accent" value="magenta"> Tutto magenta</label><label><input type="radio" name="accent" value="ink"> Tutto inchiostro</label></div></fieldset>
+<fieldset><legend>Tema</legend><div class="pills">
+<label><input type="radio" name="theme" value="system" checked> Sistema</label><label><input type="radio" name="theme" value="light"> Chiaro</label><label><input type="radio" name="theme" value="dark"> Scuro</label></div></fieldset>
+<fieldset><legend>Simula la visione dei colori</legend><div class="pills">
+<label><input type="radio" name="sim" value="none" checked> Tipica</label><label><input type="radio" name="sim" value="protan"> Protanopia</label><label><input type="radio" name="sim" value="deutan"> Deuteranopia</label></div></fieldset>
+<fieldset><legend>Movimento</legend><div class="pills"><label><input type="checkbox" id="rm"> Simula movimento ridotto</label></div></fieldset>
+</div></header>
+<main id="content" tabindex="-1">
+<section class="part" aria-labelledby="gallery-h"><h2 id="gallery-h">Le schermate</h2>
+<p class="lede">Ognuna è piccola e fedele al suo prodotto. Da provare: «Aggiorna» nel cruscotto, i filtri dei vestiti (anche «Neve»), «Dettagli» sulle stanze, «Simula una mail nuova», «Accedi con la passkey».</p>
+<div class="gallery">
+<section class="screen screen--wide" id="screen-money" data-app="money" aria-labelledby="screen-money-h">
+<header class="screen-head"><p class="screen-kicker">Schermata 1 di 7 · <strong>money</strong> <span class="accent-tag">accento: <span data-accent-name>Viola</span></span></p>
+<h3 id="screen-money-h">Cruscotto e movimenti</h3><p class="screen-uses">Componenti: card, stat, unit, chart, table, list, badge, button</p></header>
+<div class="screen-body">
+<div class="split">
+<div class="ds-card stack-y">
+  <div class="row-between">
+    <div class="ds-stat"><p class="ds-eyebrow" id="money-bal">Saldo</p>
+      <p class="ds-stat__value" aria-describedby="money-bal"><span class="count" aria-hidden="true" data-value="48320.15">48.320,15</span><span aria-hidden="true" class="ds-unit">€</span><span class="ds-sr-only" aria-live="polite">48.320,15 euro</span></p>
+      <p class="ds-delta ds-delta--up"><span aria-hidden="true">▲</span> <span class="ds-mono">+1,8%</span> <span class="ds-muted">questo mese</span></p></div>
+    <button type="button" class="ds-btn ds-btn--ghost" data-action="refresh">Aggiorna</button>
+  </div>
+  <figure class="ds-chart" role="img" aria-label="Saldo da gennaio a dicembre: da 41,2 a 48,3 migliaia di euro, in crescita">
+<div class="ds-chart__plot"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<line x1="0" x2="1000" y1="300" y2="300" stroke="var(--color-border)" vector-effect="non-scaling-stroke"/><line x1="0" x2="1000" y1="150" y2="150" stroke="var(--color-border)" vector-effect="non-scaling-stroke"/><line x1="0" x2="1000" y1="0" y2="0" stroke="var(--color-border)" vector-effect="non-scaling-stroke"/>
+<path d="M0.0 264.0 L90.9 243.0 L181.8 228.0 L272.7 237.0 L363.6 210.0 L454.5 186.0 L545.5 177.0 L636.4 150.0 L727.3 132.0 L818.2 111.0 L909.1 78.0 L1000.0 51.0 L1000 300 L0 300 Z" fill="var(--color-chart-1)" opacity=".10"/>
+<path d="M0.0 264.0 L90.9 243.0 L181.8 228.0 L272.7 237.0 L363.6 210.0 L454.5 186.0 L545.5 177.0 L636.4 150.0 L727.3 132.0 L818.2 111.0 L909.1 78.0 L1000.0 51.0" fill="none" stroke="var(--color-chart-1)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<span class="ds-chart__dot" style="left:100%;top:17.00%"></span>
+<span class="ds-chart__y" style="top:100.00%">40k</span><span class="ds-chart__y" style="top:50.00%">45k</span><span class="ds-chart__y" style="top:0.00%">50k</span></div>
+<div class="ds-chart__x"><span style="left:0.00%">gen</span><span style="left:36.36%">mag</span><span style="left:72.73%">set</span><span style="left:100.00%">dic</span></div></figure>
+  <div class="two">
+    <div class="ds-stat"><p class="ds-eyebrow">Entrate</p><p class="ds-stat__value ds-stat__value--small ds-delta--up"><span aria-hidden="true">▲ </span>+2.061,11<span class="ds-unit">€</span></p></div>
+    <div class="ds-stat"><p class="ds-eyebrow">Uscite</p><p class="ds-stat__value ds-stat__value--small ds-delta--down"><span aria-hidden="true">▼ </span>−80,90<span class="ds-unit">€</span></p></div>
+  </div>
+</div>
+<div class="stack-y">
+<div class="ds-card ds-card--flush">
+<table class="ds-table"><caption class="ds-sr-only">Ultimi movimenti</caption>
+<thead><tr><th scope="col">Movimento e data</th><th scope="col" class="ds-num">Importo</th></tr></thead>
+<tbody><tr><td>Stipendio<span class="ds-table__sub ds-mono">12/12</span></td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+1.950,00<span class="ds-unit">€</span></span></td></tr><tr><td>Supermercato<span class="ds-table__sub ds-mono">13/12</span></td><td class="ds-num ds-mono"><span class="ds-delta--down"><span aria-hidden="true">▼ </span>−42,90<span class="ds-unit">€</span></span></td></tr><tr><td>Bus e metro<span class="ds-table__sub ds-mono">14/12</span></td><td class="ds-num ds-mono"><span class="ds-delta--down"><span aria-hidden="true">▼ </span>−38,00<span class="ds-unit">€</span></span></td></tr><tr><td>Rimborso<span class="ds-table__sub ds-mono">14/12</span></td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+111,11<span class="ds-unit">€</span></span></td></tr></tbody>
+<tfoot><tr><th scope="row">Saldo del periodo</th><td class="ds-num ds-mono ds-mono--strong">+1.980,21<span class="ds-unit">€</span></td></tr></tfoot>
+</table></div>
+<div class="ds-card ds-card--flush"><h4 class="card-title">Pagamenti ricorrenti</h4><ul class="ds-list">
+<li class="ds-list__item ds-list__item--plain"><div class="ds-list__main"><p class="ds-list__title">Affitto</p><p class="ds-list__meta"><span class="ds-mono">−650,00<span class="ds-unit">€</span></span> · il 15</p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--warning"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--color-status-warning-icon)" stroke="var(--color-status-warning-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--color-status-warning-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--color-status-warning-text)"/></svg>In scadenza</span></div></li>
+<li class="ds-list__item ds-list__item--plain"><div class="ds-list__main"><p class="ds-list__title">Luce e gas</p><p class="ds-list__meta"><span class="ds-mono">−74,30<span class="ds-unit">€</span></span> · il 3</p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pagato</span></div></li>
+<li class="ds-list__item ds-list__item--plain"><div class="ds-list__main"><p class="ds-list__title">Palestra</p><p class="ds-list__meta"><span class="ds-mono">−39,00<span class="ds-unit">€</span></span> · il 10</p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--error"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--color-status-error-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round"/></svg>Addebito rifiutato</span></div></li>
+</ul></div>
+</div>
+</div></div></section>
+<section class="screen screen--wide" id="screen-site" data-app="site" aria-labelledby="screen-site-h">
+<header class="screen-head"><p class="screen-kicker">Schermata 2 di 7 · <strong>CV / raoulrondinella.dev</strong> <span class="accent-tag">accento: <span data-accent-name>Viola</span></span></p>
+<h3 id="screen-site-h">Pagina del sito: presentazione, progetti, articolo</h3><p class="screen-uses">Componenti: avatar, card, prose, code</p></header>
+<div class="screen-body">
+<div class="site">
+  <div class="site-hero">
+    <div class="ds-avatar site-avatar" aria-hidden="true">RR</div>
+    <div><p class="site-name">Raoul Rondinella</p>
+    <p class="site-lead">Software engineer a Torino. Costruisco servizi web e piccoli strumenti che si usano tutti i giorni.</p>
+    <p class="site-links"><a href="https://raoulrondinella.dev">raoulrondinella.dev</a><a href="https://github.com/RR2000">github.com/RR2000</a></p></div>
+  </div>
+  <ul class="cards3">
+    <li class="ds-card"><h4 class="card-title">Money</h4><p>Conti, spese e patrimonio in un posto solo, aggiornati dall'open banking.</p><p class="ds-stat__meta"><span class="ds-mono">v1.14.2</span> · Kotlin, React</p></li>
+    <li class="ds-card"><h4 class="card-title">Outfit</h4><p>Suggerisce cosa mettersi partendo dal meteo e dal guardaroba.</p><p class="ds-stat__meta"><span class="ds-mono">v0.9.0</span> · Expo, Python</p></li>
+    <li class="ds-card"><h4 class="card-title">Homelab</h4><p>Il server di casa: stack in container, backup fuori casa e un login unico.</p><p class="ds-stat__meta"><span class="ds-mono">a3f9c2e</span> · Docker, Ansible</p></li>
+  </ul>
+  <article class="ds-prose" aria-labelledby="site-art">
+    <h4 id="site-art">Un login unico per le app di casa</h4>
+    <p>Ogni app aveva il suo login, e ogni volta che ne aggiungevo una dovevo ricordare un'altra password. Così ho messo un solo servizio di identità davanti a tutto: si entra con la passkey del telefono e da lì si passa alle app senza riscrivere niente.</p>
+    <p>La parte lunga non è stata la configurazione ma la pulizia: togliere i vecchi utenti, spostare i segreti in un posto solo e controllare che ogni app accettasse lo stesso token. Il file che conta è <code>compose.yaml</code>, una riga per servizio e niente di nascosto.</p>
+    <p>Dopo tre settimane d'uso non ho più dovuto reimpostare una password. Se una passkey si perde, si entra con un codice di recupero e in 2 minuti se ne registra una nuova.</p>
+  </article>
+</div></div></section>
+<section class="screen" id="screen-outfit" data-app="outfit" aria-labelledby="screen-outfit-h">
+<header class="screen-head"><p class="screen-kicker">Schermata 3 di 7 · <strong>outfit</strong> <span class="accent-tag">accento: <span data-accent-name>Viola</span></span></p>
+<h3 id="screen-outfit-h">App sul telefono: cosa mi metto oggi</h3><p class="screen-uses">Componenti: stat, chip, media card, empty state, button</p></header>
+<div class="screen-body">
+<div class="phone"><div class="phone-screen">
+  <div class="row-between"><h4 class="phone-title">Oggi</h4><span class="ds-badge ds-badge--neutral"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6 16h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.3 8.6 3.7 3.7 0 0 0 6 16z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Nuvoloso</span></div>
+  <div class="ds-card weather"><div class="ds-stat"><p class="ds-eyebrow">Torino</p><p class="ds-stat__value">7<span class="ds-unit">°C</span></p><p class="ds-stat__meta">Pioggia dalle 18, porta qualcosa di impermeabile.</p></div></div>
+  <ul class="ds-chips" aria-label="Filtra i capi"><li><button type="button" class="ds-chip" data-filter="tutti" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutti</button></li><li><button type="button" class="ds-chip" data-filter="lavoro" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Lavoro</button></li><li><button type="button" class="ds-chip" data-filter="casual" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Casual</button></li><li><button type="button" class="ds-chip" data-filter="sport" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Sport</button></li><li><button type="button" class="ds-chip" data-filter="pioggia" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pioggia</button></li><li><button type="button" class="ds-chip" data-filter="neve" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Neve</button></li></ul>
+  <p class="ds-stat__meta" id="outfit-count" aria-live="polite">6 capi</p>
+  <ul class="ds-media-grid" id="outfit-grid"><li class="ds-media-card" data-tags="lavoro casual" style="view-transition-name:cloth-0"><svg class="ds-media-card__media" viewBox="0 0 100 100" role="img" aria-label="Foto: giacca in lana marrone"><defs><linearGradient id="ph0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e3da"/><stop offset="1" stop-color="#d6cbbd"/></linearGradient></defs><rect width="100" height="100" fill="url(#ph0)"/><ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".08"/><path d="M28 24l12-8q10 7 20 0l12 8 10 22-11 5-3-8v42H32V43l-3 8-11-5z" fill="#7a5a43"/><path d="M50 20v66" stroke="#4d382a" stroke-width="1.5"/><circle cx="50" cy="44" r="1.8" fill="#3b2b20"/><circle cx="50" cy="58" r="1.8" fill="#3b2b20"/></svg><div class="ds-media-card__body"><p class="ds-media-card__title">Giacca in lana</p><p class="ds-media-card__meta"><span class="ds-mono">4–12</span><span class="ds-unit">°C</span></p></div></li><li class="ds-media-card" data-tags="casual lavoro" style="view-transition-name:cloth-1"><svg class="ds-media-card__media" viewBox="0 0 100 100" role="img" aria-label="Foto: maglione color panna"><defs><linearGradient id="ph1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ccd1"/><stop offset="1" stop-color="#b4b8be"/></linearGradient></defs><rect width="100" height="100" fill="url(#ph1)"/><ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".08"/><path d="M28 24l12-8q10 7 20 0l12 8 10 22-11 5-3-8v42H32V43l-3 8-11-5z" fill="#efe6d4"/><path d="M40 17q10 9 20 0" fill="none" stroke="#c9bda6" stroke-width="2.5"/></svg><div class="ds-media-card__body"><p class="ds-media-card__title">Maglione girocollo</p><p class="ds-media-card__meta"><span class="ds-mono">6–14</span><span class="ds-unit">°C</span></p></div></li><li class="ds-media-card" data-tags="lavoro casual" style="view-transition-name:cloth-2"><svg class="ds-media-card__media" viewBox="0 0 100 100" role="img" aria-label="Foto: pantaloni chino blu scuro"><defs><linearGradient id="ph2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ede9e1"/><stop offset="1" stop-color="#dcd5c9"/></linearGradient></defs><rect width="100" height="100" fill="url(#ph2)"/><ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".08"/><path d="M33 14h34l4 74H55l-5-44-5 44H29z" fill="#2f3a56"/></svg><div class="ds-media-card__body"><p class="ds-media-card__title">Pantaloni chino</p><p class="ds-media-card__meta"><span class="ds-mono">8–22</span><span class="ds-unit">°C</span></p></div></li><li class="ds-media-card" data-tags="sport casual" style="view-transition-name:cloth-3"><svg class="ds-media-card__media" viewBox="0 0 100 100" role="img" aria-label="Foto: scarpe da corsa grigie"><defs><linearGradient id="ph3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4e6"/><stop offset="1" stop-color="#c8d0d3"/></linearGradient></defs><rect width="100" height="100" fill="url(#ph3)"/><ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".08"/><path d="M14 66q2-14 16-12l12 4q10 4 24 4 18 1 20 12v6H14z" fill="#8a8d93"/><path d="M14 76h72" stroke="#f4f4f4" stroke-width="4"/></svg><div class="ds-media-card__body"><p class="ds-media-card__title">Scarpe da corsa</p><p class="ds-media-card__meta"><span class="ds-mono">5–28</span><span class="ds-unit">°C</span></p></div></li><li class="ds-media-card" data-tags="pioggia lavoro casual" style="view-transition-name:cloth-4"><svg class="ds-media-card__media" viewBox="0 0 100 100" role="img" aria-label="Foto: impermeabile giallo"><defs><linearGradient id="ph4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde3"/><stop offset="1" stop-color="#c2c8d0"/></linearGradient></defs><rect width="100" height="100" fill="url(#ph4)"/><ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".08"/><path d="M28 22l12-8q10 7 20 0l12 8 10 22-11 5-3-8v50H32V41l-3 8-11-5z" fill="#d9a62e"/><path d="M50 18v72" stroke="#9c7515" stroke-width="1.5"/></svg><div class="ds-media-card__body"><p class="ds-media-card__title">Impermeabile</p><p class="ds-media-card__meta"><span class="ds-mono">6–16</span><span class="ds-unit">°C</span></p></div></li><li class="ds-media-card" data-tags="sport casual" style="view-transition-name:cloth-5"><svg class="ds-media-card__media" viewBox="0 0 100 100" role="img" aria-label="Foto: felpa verde oliva"><defs><linearGradient id="ph5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dc"/><stop offset="1" stop-color="#d8d1c3"/></linearGradient></defs><rect width="100" height="100" fill="url(#ph5)"/><ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".08"/><path d="M28 24l12-8q10 7 20 0l12 8 10 22-11 5-3-8v42H32V43l-3 8-11-5z" fill="#6b6b4a"/><path d="M40 16q10 14 20 0" fill="#57573b"/><rect x="40" y="62" width="20" height="10" rx="3" fill="#5d5d40"/></svg><div class="ds-media-card__body"><p class="ds-media-card__title">Felpa con cappuccio</p><p class="ds-media-card__meta"><span class="ds-mono">8–18</span><span class="ds-unit">°C</span></p></div></li></ul>
+  <div class="ds-empty" id="outfit-empty" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 7.5V6.4a1.9 1.9 0 1 1 1.9-1.9M10 7.5l7.6 5.2c.7.5.4 1.6-.5 1.6H2.9c-.9 0-1.2-1.1-.5-1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="ds-empty__title">Niente per la neve</p><p>Nel guardaroba non c'è ancora un capo pesante. Aggiungilo e lo terremo in conto.</p><button type="button" class="ds-btn ds-btn--secondary">Aggiungi un capo</button></div>
+  <div class="phone-action"><button type="button" class="ds-btn ds-btn--primary ds-btn--block">Prepara l'outfit di oggi</button></div>
+</div></div></div></section>
+<section class="screen" id="screen-home" data-app="home" aria-labelledby="screen-home-h">
+<header class="screen-head"><p class="screen-kicker">Schermata 4 di 7 · <strong>casa (Home Assistant)</strong> <span class="accent-tag">accento: <span data-accent-name>Viola</span></span></p>
+<h3 id="screen-home-h">Casa: temperatura delle stanze</h3><p class="screen-uses">Componenti: alert, card, stat, unit, badge, disclosure</p></header>
+<div class="screen-body">
+<div class="stack-y">
+<div class="ds-alert ds-alert--warning" role="note"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--color-status-warning-icon)" stroke="var(--color-status-warning-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--color-status-warning-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--color-status-warning-text)"/></svg><p><strong>Attenzione:</strong> finestra aperta in camera, il riscaldamento resta in pausa finché non la chiudi.</p></div>
+<ul class="tiles"><li class="ds-card tile">
+  <div class="row-between"><h4 class="card-title">Studio</h4><span class="ds-badge ds-badge--accent"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5c.6 3.2 4.8 5 4.8 9.6A4.8 4.8 0 0 1 10 18a4.8 4.8 0 0 1-4.8-4.9c0-2.4 1.4-3.6 2.3-4.9.3 1.5 1 2.4 1.9 2.7C9.6 8.2 8.6 5 10 1.5z" fill="currentColor"/></svg>Scalda</span></div>
+  <div class="ds-stat"><p class="ds-stat__value">20,5<span class="ds-unit">°C</span></p><p class="ds-stat__meta">Umidità <span class="ds-mono">48</span><span class="ds-unit">%</span></p></div>
+  <button type="button" class="ds-btn ds-btn--ghost ds-disclosure__toggle" aria-expanded="false" aria-controls="room-0">Dettagli <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="ds-disclosure__panel" id="room-0" inert><div><dl class="facts">
+    <div><dt>Obiettivo</dt><dd><span class="ds-mono">21,0</span><span class="ds-unit">°C</span></dd></div>
+    <div><dt>Ultimo cambio</dt><dd class="ds-mono">06:30</dd></div>
+    <div><dt>Consumo oggi</dt><dd><span class="ds-mono">1,4</span><span class="ds-unit">kWh</span></dd></div></dl></div></div>
+</li><li class="ds-card tile">
+  <div class="row-between"><h4 class="card-title">Camera</h4><span class="ds-badge ds-badge--neutral"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 6.5v7M12 6.5v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>In pausa</span></div>
+  <div class="ds-stat"><p class="ds-stat__value">18,0<span class="ds-unit">°C</span></p><p class="ds-stat__meta">Umidità <span class="ds-mono">52</span><span class="ds-unit">%</span></p></div>
+  <button type="button" class="ds-btn ds-btn--ghost ds-disclosure__toggle" aria-expanded="false" aria-controls="room-1">Dettagli <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="ds-disclosure__panel" id="room-1" inert><div><dl class="facts">
+    <div><dt>Obiettivo</dt><dd><span class="ds-mono">19,0</span><span class="ds-unit">°C</span></dd></div>
+    <div><dt>Ultimo cambio</dt><dd class="ds-mono">07:10</dd></div>
+    <div><dt>Consumo oggi</dt><dd><span class="ds-mono">0,6</span><span class="ds-unit">kWh</span></dd></div></dl></div></div>
+</li><li class="ds-card tile">
+  <div class="row-between"><h4 class="card-title">Cucina</h4><span class="ds-badge ds-badge--neutral"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.5v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5.6 5.4a6.4 6.4 0 1 0 8.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Spento</span></div>
+  <div class="ds-stat"><p class="ds-stat__value">21,2<span class="ds-unit">°C</span></p><p class="ds-stat__meta">Umidità <span class="ds-mono">45</span><span class="ds-unit">%</span></p></div>
+  <button type="button" class="ds-btn ds-btn--ghost ds-disclosure__toggle" aria-expanded="false" aria-controls="room-2">Dettagli <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="ds-disclosure__panel" id="room-2" inert><div><dl class="facts">
+    <div><dt>Obiettivo</dt><dd><span class="ds-mono">—</span></dd></div>
+    <div><dt>Ultimo cambio</dt><dd class="ds-mono">22:40</dd></div>
+    <div><dt>Consumo oggi</dt><dd><span class="ds-mono">0,0</span><span class="ds-unit">kWh</span></dd></div></dl></div></div>
+</li></ul>
+</div></div></section>
+<section class="screen" id="screen-homelab" data-app="homelab" aria-labelledby="screen-homelab-h">
+<header class="screen-head"><p class="screen-kicker">Schermata 5 di 7 · <strong>homelab (ferraglia)</strong> <span class="accent-tag">accento: <span data-accent-name>Viola</span></span></p>
+<h3 id="screen-homelab-h">Homelab: macchine e stack</h3><p class="screen-uses">Componenti: stat, list, badge</p></header>
+<div class="screen-body">
+<div class="stack-y">
+<div class="ds-card row-between wrap">
+  <div class="ds-stat"><p class="ds-eyebrow">Servizi attivi</p><p class="ds-stat__value">5/7</p></div>
+  <p class="ds-stat__meta">Ultimo deploy <span class="ds-mono">a3f9c2e</span>, <span class="ds-mono">14/12 09:42</span></p>
+</div>
+<div class="ds-card ds-card--flush"><h4 class="card-title">Macchine</h4><ul class="ds-list"><li class="ds-list__item"><span class="ds-list__lead"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3" width="15" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="11" width="15" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="6" r="1" fill="currentColor"/><circle cx="6" cy="14" r="1" fill="currentColor"/></svg></span><div class="ds-list__main"><p class="ds-list__title"><span class="ds-mono">prod</span></p><p class="ds-list__meta"><span class="ds-mono">10.0.0.6</span> · Ubuntu 24.04</p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Attiva</span></div></li><li class="ds-list__item"><span class="ds-list__lead"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3" width="15" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="11" width="15" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="6" r="1" fill="currentColor"/><circle cx="6" cy="14" r="1" fill="currentColor"/></svg></span><div class="ds-list__main"><p class="ds-list__title"><span class="ds-mono">develop</span></p><p class="ds-list__meta"><span class="ds-mono">10.0.0.5</span> · Debian 12</p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Attiva</span></div></li></ul></div>
+<div class="ds-card ds-card--flush"><h4 class="card-title">Stack</h4><ul class="ds-list"><li class="ds-list__item"><span class="ds-list__lead"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.5l7.5 4-7.5 4-7.5-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 10.5l7.5 4 7.5-4M2.5 14l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div class="ds-list__main"><p class="ds-list__title"><span class="ds-mono">proxy</span> <span class="ds-mono ds-muted">v2.11.0</span></p><p class="ds-list__meta"><span class="ds-mono">prod:443</span></p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Attivo</span></div></li><li class="ds-list__item"><span class="ds-list__lead"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.5l7.5 4-7.5 4-7.5-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 10.5l7.5 4 7.5-4M2.5 14l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div class="ds-list__main"><p class="ds-list__title"><span class="ds-mono">money</span> <span class="ds-mono ds-muted">v1.14.2</span></p><p class="ds-list__meta"><span class="ds-mono">/srv/stacks/money</span></p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Attivo</span></div></li><li class="ds-list__item"><span class="ds-list__lead"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.5l7.5 4-7.5 4-7.5-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 10.5l7.5 4 7.5-4M2.5 14l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div class="ds-list__main"><p class="ds-list__title"><span class="ds-mono">auth</span> <span class="ds-mono ds-muted">v2.65.1</span></p><p class="ds-list__meta"><span class="ds-mono">prod:8443</span></p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Attivo</span></div></li><li class="ds-list__item"><span class="ds-list__lead"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.5l7.5 4-7.5 4-7.5-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 10.5l7.5 4 7.5-4M2.5 14l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div class="ds-list__main"><p class="ds-list__title"><span class="ds-mono">media</span> <span class="ds-mono ds-muted">10.10.2</span></p><p class="ds-list__meta"><span class="ds-mono">prod:8096</span> · lento</p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--warning"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--color-status-warning-icon)" stroke="var(--color-status-warning-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--color-status-warning-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--color-status-warning-text)"/></svg>Degradato</span></div></li><li class="ds-list__item"><span class="ds-list__lead"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.5l7.5 4-7.5 4-7.5-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 10.5l7.5 4 7.5-4M2.5 14l7.5 4 7.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div class="ds-list__main"><p class="ds-list__title"><span class="ds-mono">backup</span> <span class="ds-mono ds-muted">0.17.3</span></p><p class="ds-list__meta">ultimo giro alle <span class="ds-mono">03:00</span></p></div><div class="ds-list__trail"><span class="ds-badge ds-badge--error"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--color-status-error-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round"/></svg>Fermo</span></div></li></ul></div>
+</div></div></section>
+<section class="screen" id="screen-mail" data-app="mail" aria-labelledby="screen-mail-h">
+<header class="screen-head"><p class="screen-kicker">Schermata 6 di 7 · <strong>webmail</strong> <span class="accent-tag">accento: <span data-accent-name>Viola</span></span></p>
+<h3 id="screen-mail-h">Webmail: posta in arrivo</h3><p class="screen-uses">Componenti: list, empty state, button</p></header>
+<div class="screen-body">
+<div class="stack-y">
+<div class="ds-card ds-card--flush">
+  <div class="row-between pad-x"><h4 class="card-title flat">Posta in arrivo <span class="ds-muted mail-count">2 non lette</span></h4><button type="button" class="ds-btn ds-btn--ghost" data-action="new-mail">Simula una mail nuova</button></div>
+  <ul class="ds-list" id="mail-list" aria-live="polite"><li class="ds-list__item ds-list__item--plain mail unread"><div class="ds-list__main"><p class="ds-list__title"><span class="dot" aria-hidden="true"></span><span class="ds-sr-only">Non letta: </span>GitHub</p><p class="mail-subj">Nuovo commento sulla pull request #1</p><p class="ds-list__meta mail-prev">Il contrasto delle etichette piccole ora passa: ho guardato anche il tema scuro.</p></div><div class="ds-list__trail ds-list__meta"><span class="ds-mono">09:42</span></div></li><li class="ds-list__item ds-list__item--plain mail unread"><div class="ds-list__main"><p class="ds-list__title"><span class="dot" aria-hidden="true"></span><span class="ds-sr-only">Non letta: </span>Biblioteca civica</p><p class="mail-subj">Prestito in scadenza</p><p class="ds-list__meta mail-prev">Il libro preso il 14 novembre va restituito entro venerdì.</p></div><div class="ds-list__trail ds-list__meta"><span class="ds-mono">08:15</span></div></li><li class="ds-list__item ds-list__item--plain mail"><div class="ds-list__main"><p class="ds-list__title">Corriere</p><p class="mail-subj">Il pacco arriva domani</p><p class="ds-list__meta mail-prev">La consegna è prevista tra le 9 e le 13, non serve firmare.</p></div><div class="ds-list__trail ds-list__meta"><span class="ds-mono">ieri</span></div></li><li class="ds-list__item ds-list__item--plain mail"><div class="ds-list__main"><p class="ds-list__title">Newsletter del quartiere</p><p class="mail-subj">Le novità di dicembre</p><p class="ds-list__meta mail-prev">Mercatino in piazza, orari della biblioteca e la raccolta dei vestiti.</p></div><div class="ds-list__trail ds-list__meta"><span class="ds-mono">12/12</span></div></li></ul>
+</div>
+<div class="ds-card"><h4 class="card-title flat">Spam</h4><div class="ds-empty"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 11l2.2-6.5h9.6L17 11v5H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 11h4l1 2h4l1-2h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><p class="ds-empty__title">Nessun messaggio</p><p>Qui finisce la posta sospetta. Si svuota da sola dopo 30 giorni.</p></div></div>
+</div></div></section>
+<section class="screen" id="screen-login" data-app="login" aria-labelledby="screen-login-h">
+<header class="screen-head"><p class="screen-kicker">Schermata 7 di 7 · <strong>login</strong> <span class="accent-tag">accento: <span data-accent-name>Viola</span></span></p>
+<h3 id="screen-login-h">Login con passkey</h3><p class="screen-uses">Componenti: card, button, alert, kbd</p></header>
+<div class="screen-body">
+<div class="login"><div class="ds-card login-card stack-y">
+  <div class="brand" aria-hidden="true">rr</div>
+  <h4 class="login-title" id="login-h">Accedi</h4>
+  <p class="ds-muted">Usa la passkey salvata su questo dispositivo o sul telefono.</p>
+  <div id="login-msg" role="status"></div>
+  <button type="button" class="ds-btn ds-btn--primary ds-btn--block" data-action="passkey"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="6.5" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10H18M15 10v3M17.5 10v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Accedi con la passkey</span></button>
+  <p class="divider"><span>oppure</span></p>
+  <button type="button" class="ds-btn ds-btn--secondary ds-btn--block">Continua con GitHub</button>
+  <button type="button" class="ds-btn ds-btn--secondary ds-btn--block">Continua con Google</button>
+  <p class="ds-stat__meta">Sul computer puoi anche premere <kbd>Invio</kbd>.</p>
+</div></div></div></section>
+</div></section>
+<section class="part" aria-labelledby="rule-h"><h2 id="rule-h">Dove si usa il mono</h2>
+<p class="lede">Regola di tipografia: il monospace è per i valori che si confrontano cifra per cifra o si copiano esatti. Sempre con cifre tabellari e legature spente.</p>
+<div class="rule-grid">
+<div class="ds-card"><h3 class="card-title">Sì, in mono</h3><dl class="rule-list"><div><dt>Totali e importi</dt><dd><span class="ds-stat__value ds-stat__value--small">48.320,15<span class="ds-unit">€</span></span></dd></div><div><dt>Colonne di numeri, percentuali</dt><dd><span class="ds-mono">+1,8%</span> · <span class="ds-mono">−42,90</span><span class="ds-unit">€</span></dd></div><div><dt>Assi dei grafici</dt><dd><span class="ds-mono">40k 45k 50k</span></dd></div><div><dt>Date e ore in tabella, timestamp</dt><dd><span class="ds-mono">14/12 09:42</span></dd></div><div><dt>IBAN mascherato, id di transazione</dt><dd><span class="ds-mono">IT60 •••• •••• 4821</span> · <span class="ds-mono">TX-7F3A-21C9</span></dd></div><div><dt>Versioni, hash git</dt><dd><span class="ds-mono">v1.2.0</span> · <span class="ds-mono">a3f9c2e</span></dd></div><div><dt>IP, porte, hostname, percorsi</dt><dd><span class="ds-mono">10.0.0.6:8443</span> · <span class="ds-mono">/srv/stacks</span></dd></div><div><dt>Codice e tasti</dt><dd><code>compose.yaml</code> · <kbd>Ctrl</kbd> <kbd>K</kbd></dd></div><div><dt>Etichette piccole sopra le cifre</dt><dd><span class="ds-eyebrow">Saldo · Entrate</span></dd></div></dl></div>
+<div class="ds-card"><h3 class="card-title">No, resta Manrope</h3><dl class="rule-list"><div><dt>Unità dopo la cifra (€, °C, kWh)</dt><dd><span class="ds-mono">21,5</span><span class="ds-unit">°C</span> · <span class="ds-mono">1,4</span><span class="ds-unit">kWh</span></dd></div><div><dt>Testo e titoli</dt><dd>Le spese di dicembre sono in linea con novembre.</dd></div><div><dt>Bottoni e etichette dei campi</dt><dd><span class="ds-btn ds-btn--secondary as-sample">Salva</span></dd></div><div><dt>Numeri dentro una frase</dt><dd>Il prestito scade tra 3 giorni.</dd></div><div><dt>Frasi lunghe, anche se tecniche</dt><dd>Il backup gira ogni notte e tiene le ultime copie.</dd></div></dl>
+<p class="ds-stat__meta">In breve: mono per quello che si confronta cifra per cifra o si copia esatto; tutto quello che si legge come frase resta nel font del testo.</p></div>
+</div></section>
+<section class="part" aria-labelledby="cmp-h"><h2 id="cmp-h">I quattro monospace a confronto</h2>
+<p class="lede">Stessi valori in ogni font: guarda il totale lungo, la colonna degli importi e i caratteri che si confondono. Il selettore in alto cambia il monospace in tutte le schermate.</p>
+<div class="compare"><article class="ds-card stack-y" style="--font-family-mono:'JetBrains Mono', ui-monospace, monospace;--font-weight-mono-strong:600;--font-weight-mono-regular:400" aria-labelledby="cmp-jetbrains">
+<h3 id="cmp-jetbrains" class="card-title">JetBrains Mono <span class="ds-badge ds-badge--accent">consigliato</span></h3>
+<p class="ds-stat__meta">Il font di IntelliJ: alto, stretto, nitido. Zero con il puntino, 1 e l ben diversi. Totali a 600, tabelle a 400.</p>
+<div class="ds-stat"><p class="ds-eyebrow">Totale anno</p><p class="ds-stat__value">1.248.320,15<span class="ds-unit">€</span></p></div>
+<table class="ds-table mini"><caption class="ds-sr-only">Importi incolonnati in JetBrains Mono</caption><tbody>
+<tr><td>Stipendio</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+1.950,00<span class="ds-unit">€</span></span></td></tr><tr><td>Rimborso</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+111,11<span class="ds-unit">€</span></span></td></tr><tr><td>Spesa</td><td class="ds-num ds-mono"><span class="ds-delta--down"><span aria-hidden="true">▼ </span>−42,90<span class="ds-unit">€</span></span></td></tr></tbody></table>
+<p class="ds-mono specimen" aria-label="Prova dei caratteri simili: zero e O, uno, l e I, cinque e S, otto e B">0O 1lI 5S 8B · 0123456789</p>
+<p class="ds-mono specimen">10.0.0.6:8443 · a3f9c2e · v1.14.2</p>
+</article>
+<article class="ds-card stack-y" style="--font-family-mono:'Space Mono', ui-monospace, monospace;--font-weight-mono-strong:700;--font-weight-mono-regular:400" aria-labelledby="cmp-space">
+<h3 id="cmp-space" class="card-title">Space Mono</h3>
+<p class="ds-stat__meta">Sorella di Space Grotesk: larga e con carattere. Il simbolo dell’euro è piccolo e i totali lunghi occupano molto.</p>
+<div class="ds-stat"><p class="ds-eyebrow">Totale anno</p><p class="ds-stat__value">1.248.320,15<span class="ds-unit">€</span></p></div>
+<table class="ds-table mini"><caption class="ds-sr-only">Importi incolonnati in Space Mono</caption><tbody>
+<tr><td>Stipendio</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+1.950,00<span class="ds-unit">€</span></span></td></tr><tr><td>Rimborso</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+111,11<span class="ds-unit">€</span></span></td></tr><tr><td>Spesa</td><td class="ds-num ds-mono"><span class="ds-delta--down"><span aria-hidden="true">▼ </span>−42,90<span class="ds-unit">€</span></span></td></tr></tbody></table>
+<p class="ds-mono specimen" aria-label="Prova dei caratteri simili: zero e O, uno, l e I, cinque e S, otto e B">0O 1lI 5S 8B · 0123456789</p>
+<p class="ds-mono specimen">10.0.0.6:8443 · a3f9c2e · v1.14.2</p>
+</article>
+<article class="ds-card stack-y" style="--font-family-mono:'IBM Plex Mono', ui-monospace, monospace;--font-weight-mono-strong:500;--font-weight-mono-regular:400" aria-labelledby="cmp-plex">
+<h3 id="cmp-plex" class="card-title">IBM Plex Mono</h3>
+<p class="ds-stat__meta">Classica, un po’ da macchina da scrivere, con le grazie su 1 e i. Solida ma più fredda.</p>
+<div class="ds-stat"><p class="ds-eyebrow">Totale anno</p><p class="ds-stat__value">1.248.320,15<span class="ds-unit">€</span></p></div>
+<table class="ds-table mini"><caption class="ds-sr-only">Importi incolonnati in IBM Plex Mono</caption><tbody>
+<tr><td>Stipendio</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+1.950,00<span class="ds-unit">€</span></span></td></tr><tr><td>Rimborso</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+111,11<span class="ds-unit">€</span></span></td></tr><tr><td>Spesa</td><td class="ds-num ds-mono"><span class="ds-delta--down"><span aria-hidden="true">▼ </span>−42,90<span class="ds-unit">€</span></span></td></tr></tbody></table>
+<p class="ds-mono specimen" aria-label="Prova dei caratteri simili: zero e O, uno, l e I, cinque e S, otto e B">0O 1lI 5S 8B · 0123456789</p>
+<p class="ds-mono specimen">10.0.0.6:8443 · a3f9c2e · v1.14.2</p>
+</article>
+<article class="ds-card stack-y" style="--font-family-mono:'Geist Mono', ui-monospace, monospace;--font-weight-mono-strong:600;--font-weight-mono-regular:400" aria-labelledby="cmp-geist">
+<h3 id="cmp-geist" class="card-title">Geist Mono</h3>
+<p class="ds-stat__meta">Neutra e compatta, zero con la barra. Si nota poco: bene per i dati, meno personalità.</p>
+<div class="ds-stat"><p class="ds-eyebrow">Totale anno</p><p class="ds-stat__value">1.248.320,15<span class="ds-unit">€</span></p></div>
+<table class="ds-table mini"><caption class="ds-sr-only">Importi incolonnati in Geist Mono</caption><tbody>
+<tr><td>Stipendio</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+1.950,00<span class="ds-unit">€</span></span></td></tr><tr><td>Rimborso</td><td class="ds-num ds-mono"><span class="ds-delta--up"><span aria-hidden="true">▲ </span>+111,11<span class="ds-unit">€</span></span></td></tr><tr><td>Spesa</td><td class="ds-num ds-mono"><span class="ds-delta--down"><span aria-hidden="true">▼ </span>−42,90<span class="ds-unit">€</span></span></td></tr></tbody></table>
+<p class="ds-mono specimen" aria-label="Prova dei caratteri simili: zero e O, uno, l e I, cinque e S, otto e B">0O 1lI 5S 8B · 0123456789</p>
+<p class="ds-mono specimen">10.0.0.6:8443 · a3f9c2e · v1.14.2</p>
+</article></div></section>
+<section class="part" aria-labelledby="base-h"><h2 id="base-h">Componenti di base</h2>
+<p class="lede">Gli stessi pezzi usati nelle schermate, con gli stati da vedere: focus, disattivo, errore.</p>
+<div class="comp-grid">
+<div class="ds-card stack-y"><h3 class="card-title">Bottoni</h3><div class="row wrap"><button type="button" class="ds-btn ds-btn--primary">Salva</button><button type="button" class="ds-btn ds-btn--secondary">Annulla</button><button type="button" class="ds-btn ds-btn--ghost">Dettagli</button><button type="button" class="ds-btn ds-btn--primary" disabled>Disattivo</button></div>
+<p class="ds-stat__meta">Così appare il focus da tastiera:</p><div class="row"><span class="ds-btn ds-btn--secondary focus-demo">Con il focus</span></div></div>
+<div class="ds-card stack-y"><h3 class="card-title">Stati</h3><div class="row wrap"><span class="ds-badge ds-badge--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Riuscito</span><span class="ds-badge ds-badge--warning"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--color-status-warning-icon)" stroke="var(--color-status-warning-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--color-status-warning-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--color-status-warning-text)"/></svg>Attenzione</span><span class="ds-badge ds-badge--error"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--color-status-error-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round"/></svg>Errore</span><span class="ds-badge ds-badge--info"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-info-icon)"/><path d="M10 9v5" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="6" r="1.3" fill="var(--color-bg-surface)"/></svg>Info</span><span class="ds-badge ds-badge--neutral"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 6.5v7M12 6.5v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>In pausa</span><span class="ds-badge ds-badge--accent"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.5c.6 3.2 4.8 5 4.8 9.6A4.8 4.8 0 0 1 10 18a4.8 4.8 0 0 1-4.8-4.9c0-2.4 1.4-3.6 2.3-4.9.3 1.5 1 2.4 1.9 2.7C9.6 8.2 8.6 5 10 1.5z" fill="currentColor"/></svg>Attivo</span></div>
+<div class="ds-alert ds-alert--error"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--color-status-error-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round"/></svg><p><strong>Errore:</strong> il salvataggio non è riuscito. Riprova tra poco.</p></div>
+<div class="ds-alert ds-alert--success"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-success-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><strong>Fatto:</strong> modifiche salvate.</p></div></div>
+<div class="ds-card stack-y"><h3 class="card-title">Campi</h3>
+<div class="ds-field"><label for="f1">Nome della stanza</label><input class="ds-input" id="f1" value="Studio"></div>
+<div class="ds-field"><label for="f2">Temperatura obiettivo</label><input class="ds-input" id="f2" value="35" aria-invalid="true" aria-describedby="f2-e"><p class="ds-field__error" id="f2-e"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--color-status-error-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round"/></svg><span>Errore: scegli un valore tra 7 e 30.</span></p></div>
+<div class="ds-field"><label for="f3">Codice dispositivo</label><input class="ds-input" id="f3" value="—" disabled><p class="ds-field__hint">Si compila da solo dopo l'abbinamento.</p></div></div>
+<div class="ds-card stack-y"><h3 class="card-title">Filtri</h3><ul class="ds-chips" aria-label="Esempio di filtri"><li><button type="button" class="ds-chip demo-chip" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Attivo</button></li><li><button type="button" class="ds-chip demo-chip" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Spento</button></li></ul>
+<p class="ds-stat__meta">Un filtro acceso ha sfondo tinto, bordo e segno di spunta: non si riconosce solo dal colore.</p></div>
+</div></section>
+<section class="part" id="accent-proposal" aria-labelledby="acc-h"><h2 id="acc-h">Un accento per app?</h2>
+
+<p class="proposal-flag"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="var(--color-status-info-icon)"/><path d="M10 9v5" stroke="var(--color-bg-surface)" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="6" r="1.3" fill="var(--color-bg-surface)"/></svg><span><strong>Proposta da discutere</strong>, non ancora una decisione.</span></p>
+<p class="lede">Idea: stesso stile per tutte le app (neutri grafite, font, raggi, movimento identici) e un colore d'accento diverso per app. Cambiano solo sei token: <code>color.accent</code>, <code>color.accent.hover</code>, <code>color.accent.soft</code>, <code>color.accent.text</code>, <code>color.text.on-accent</code>, <code>color.focus</code>. Si sceglie con <code>data-accent</code> su <code>&lt;html&gt;</code>. Prova il selettore «Accento» in alto: «Tutto viola» contro «Uno per app».</p>
+<p class="lede">Ogni accento deve passare due prove: contrasto AA (testo sul bottone, link su ogni sfondo, anello del focus 3:1) e distanza dai colori di stato, così un bottone non sembra mai un «ok» o un «errore». La distanza è misurata in OKLab (×100) con visione tipica (almeno 15) e simulando protanopia e deuteranopia (almeno 8), come per i grafici.</p>
+<h3>Gli accenti che passano</h3>
+<div class="table-wrap"><table class="ds-table proposal"><caption class="ds-sr-only">Accenti candidati con contrasto e distanza dagli stati</caption>
+<thead><tr><th scope="col">Accento</th><th scope="col">Esempio</th><th scope="col">Contrasto</th><th scope="col">Stato più vicino</th><th scope="col">Dove si può usare</th></tr></thead><tbody><tr><th scope="row">Viola <span class="ds-muted">(famiglia)</span><br><span class="ds-mono ds-muted small">#5a3fd8 · #9a86ff</span></th>
+<td><div class="acc-sample" data-accent="violet"><span class="ds-btn ds-btn--primary as-sample">Salva</span><span class="fake-link">link</span><span class="ds-chip as-sample" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>filtro</span></div></td>
+<td class="ds-mono">AA ✓<br><span class="ds-muted small">margine ×1.26</span></td>
+<td>chiaro: <span class="ds-mono">2.3</span> da info (deuteranopia) ✗<br>scuro: <span class="ds-mono">1.0</span> da info (deuteranopia) ✗</td>
+<td>si confonde con <strong>info, entrate</strong>: non nelle app che li usano</td></tr><tr><th scope="row">Magenta<br><span class="ds-mono ds-muted small">#a01690 · #d24fba</span></th>
+<td><div class="acc-sample" data-accent="magenta"><span class="ds-btn ds-btn--primary as-sample">Salva</span><span class="fake-link">link</span><span class="ds-chip as-sample" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>filtro</span></div></td>
+<td class="ds-mono">AA ✓<br><span class="ds-muted small">margine ×1.14</span></td>
+<td>chiaro: <span class="ds-mono">9.9</span> da ok (deuteranopia) ✓<br>scuro: <span class="ds-mono">9.9</span> da info (deuteranopia) ✓</td>
+<td>lontano da tutti gli stati</td></tr><tr><th scope="row">Inchiostro<br><span class="ds-mono ds-muted small">#2b2a33 · #e6e6ee</span></th>
+<td><div class="acc-sample" data-accent="ink"><span class="ds-btn ds-btn--primary as-sample">Salva</span><span class="fake-link">link</span><span class="ds-chip as-sample" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>filtro</span></div></td>
+<td class="ds-mono">AA ✓<br><span class="ds-muted small">margine ×2.16</span></td>
+<td>chiaro: <span class="ds-mono">24.6</span> da errore (visione tipica) ✓<br>scuro: <span class="ds-mono">19.2</span> da entrate (visione tipica) ✓</td>
+<td>lontano da tutti gli stati</td></tr></tbody></table></div>
+<p class="lede">Da cinque o sei ne restano tre. Con protanopia e deuteranopia i colori si riducono a un asse blu-giallo più la luminosità: viola, indaco e blu diventano lo stesso blu, verde acqua diventa il grigio-blu dell'«ok», ambra e lampone finiscono vicino ad «attenzione» ed «errore». Restano liberi solo il viola (dove il blu non vuol dire niente), il magenta e un accento neutro, l'inchiostro.</p>
+<h3>Assegnazione suggerita</h3>
+<div class="table-wrap"><table class="ds-table proposal"><caption class="ds-sr-only">Accento suggerito per ogni app</caption>
+<thead><tr><th scope="col">App</th><th scope="col">Accento</th><th scope="col">Perché</th><th scope="col">Controllo</th></tr></thead><tbody><tr><th scope="row">money</th><td><span class="nowrap"><span class="swatch" data-accent="ink" aria-hidden="true"></span>Inchiostro</span></td><td>il blu vuol dire "entrata": un accento viola, che con protanopia e deuteranopia diventa blu, si confonderebbe con le entrate</td><td>✓ passa</td></tr><tr><th scope="row">CV / raoulrondinella.dev</th><td><span class="nowrap"><span class="swatch" data-accent="violet" aria-hidden="true"></span>Viola</span></td><td>è la faccia della famiglia</td><td>✓ passa</td></tr><tr><th scope="row">outfit</th><td><span class="nowrap"><span class="swatch" data-accent="ink" aria-hidden="true"></span>Inchiostro</span></td><td>neutro: non litiga con i colori delle foto dei vestiti</td><td>✓ passa</td></tr><tr><th scope="row">casa (Home Assistant)</th><td><span class="nowrap"><span class="swatch" data-accent="magenta" aria-hidden="true"></span>Magenta</span></td><td>caldo e domestico, lontano da tutti gli stati</td><td>✓ passa</td></tr><tr><th scope="row">homelab (ferraglia)</th><td><span class="nowrap"><span class="swatch" data-accent="violet" aria-hidden="true"></span>Viola</span></td><td>niente blu con significato: il viola resta lontano da ok, attenzione ed errore</td><td>✓ passa</td></tr><tr><th scope="row">webmail</th><td><span class="nowrap"><span class="swatch" data-accent="violet" aria-hidden="true"></span>Viola</span></td><td>strumento di tutti i giorni, accento di famiglia</td><td>✓ passa</td></tr><tr><th scope="row">login</th><td><span class="nowrap"><span class="swatch" data-accent="violet" aria-hidden="true"></span>Viola</span></td><td>il login è condiviso da tutte le app: resta col colore di famiglia</td><td>✓ passa</td></tr></tbody></table></div>
+<h3>Scartati</h3><ul class="rejected"><li><span class="swatch" style="background:#0b6e6a" aria-hidden="true"></span><strong>Verde acqua</strong> <span class="ds-mono ds-muted small">#0b6e6a</span>: è il colore di "ok": un bottone sembrerebbe uno stato riuscito. Si confonde con ok (distanza minima <span class="ds-mono">5.4</span> con protanopia o deuteranopia).</li><li><span class="swatch" style="background:#8a5a00" aria-hidden="true"></span><strong>Ambra</strong> <span class="ds-mono ds-muted small">#8a5a00</span>: è il colore di "attenzione" e, in chiaro, delle uscite. Si confonde con attenzione, errore, uscite (distanza minima <span class="ds-mono">0.9</span> con protanopia o deuteranopia).</li><li><span class="swatch" style="background:#2456c7" aria-hidden="true"></span><strong>Blu</strong> <span class="ds-mono ds-muted small">#2456c7</span>: è il colore di "info" e delle entrate. Si confonde con info, entrate (distanza minima <span class="ds-mono">0.7</span> con protanopia o deuteranopia).</li><li><span class="swatch" style="background:#b4234f" aria-hidden="true"></span><strong>Lampone</strong> <span class="ds-mono ds-muted small">#b4234f</span>: troppo vicino al rosso di "errore", e l’accento non deve essere rosso. Si confonde con ok, errore, uscite (distanza minima <span class="ds-mono">5.8</span> con protanopia o deuteranopia).</li><li><span class="swatch" style="background:#3d46c2" aria-hidden="true"></span><strong>Indaco</strong> <span class="ds-mono ds-muted small">#3d46c2</span>: quasi uguale al viola, e ancora più vicino al blu di info/entrate. Si confonde con info, entrate (distanza minima <span class="ds-mono">0.5</span> con protanopia o deuteranopia).</li></ul></section>
+</main>
+<footer class="part"><p>Generata da <code>explorations/build-grafite.mjs</code>. Font: Space Grotesk, Manrope, JetBrains Mono, Space Mono, IBM Plex Mono, Geist Mono, tutti sotto SIL Open Font License.</p></footer>
+<script>
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion');
+const vt=(fn)=>{if(document.startViewTransition&&!reduce())document.startViewTransition(fn);else fn();};
+const root=document.documentElement;
+const ACC={"violet":"Viola","magenta":"Magenta","ink":"Inchiostro"};
+const APP={"money":"ink","site":"violet","outfit":"ink","home":"magenta","homelab":"violet","mail":"violet","login":"violet"};
+const on=(name,fn)=>document.querySelectorAll('input[name='+name+']').forEach(r=>r.addEventListener('change',()=>fn(r.value)));
+on('theme',v=>vt(()=>{v==='system'?root.removeAttribute('data-theme'):root.setAttribute('data-theme',v);}));
+on('sim',v=>{document.getElementById('content').style.filter=v==='none'?'':'url(#f-'+v+')';});
+on('mono',v=>vt(()=>{v==='jetbrains'?root.removeAttribute('data-mono'):root.setAttribute('data-mono',v);}));
+function setAccent(v){vt(()=>{
+  if(v==='violet'||v==='per-app')root.removeAttribute('data-accent');else root.setAttribute('data-accent',v);
+  document.querySelectorAll('.screen').forEach(s=>{const a=v==='per-app'?APP[s.dataset.app]:(v==='violet'?'violet':v);
+    if(v==='per-app')s.setAttribute('data-accent',a);else s.removeAttribute('data-accent');
+    s.querySelector('[data-accent-name]').textContent=ACC[a];});});}
+on('accent',setAccent);
+document.getElementById('rm').addEventListener('change',e=>root.classList.toggle('reduce-motion',e.target.checked));
+const q=new URLSearchParams(location.hash.slice(1));
+for(const k of ['theme','sim','mono','accent']){const v=q.get(k);if(v){const r=document.querySelector('input[name='+k+'][value="'+v+'"]');if(r){r.checked=true;r.dispatchEvent(new Event('change'));}}}
+if(q.get('motion')==='reduced'){const r=document.getElementById('rm');r.checked=true;r.dispatchEvent(new Event('change'));}
+// money: counter
+const fmt=v=>v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'});
+{const c=document.querySelector('.count'),live=c.parentElement.querySelector('.ds-sr-only');let up=true;
+ document.querySelector('[data-action=refresh]').addEventListener('click',()=>{const from=+c.dataset.value,to=up?from+590.25:from-590.25;up=!up;c.dataset.value=to;live.textContent=fmt(to)+' euro';
+  if(reduce()){c.textContent=fmt(to);return;}const t0=performance.now(),D=400;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);c.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});}
+// outfit: filter chips
+{const chips=document.querySelectorAll('#screen-outfit .ds-chip'),cards=document.querySelectorAll('#outfit-grid>li'),empty=document.getElementById('outfit-empty'),count=document.getElementById('outfit-count');
+ chips.forEach(ch=>ch.addEventListener('click',()=>vt(()=>{chips.forEach(x=>x.setAttribute('aria-pressed',String(x===ch)));const f=ch.dataset.filter;let n=0;
+  cards.forEach(c=>{const show=f==='tutti'||c.dataset.tags.split(' ').includes(f);c.hidden=!show;if(show)n++;});
+  empty.hidden=n>0;count.textContent=n===1?'1 capo':n+' capi';})));}
+// home: disclosure
+document.querySelectorAll('.ds-disclosure__toggle').forEach(b=>b.addEventListener('click',()=>{const p=document.getElementById(b.getAttribute('aria-controls'));const open=b.getAttribute('aria-expanded')!=='true';
+  b.setAttribute('aria-expanded',String(open));p.toggleAttribute('data-open',open);p.inert=!open;}));
+// mail: new message enters the list
+{const list=document.getElementById('mail-list');let n=0;const news=[['Assistenza','Il tuo ticket è stato chiuso','Se il problema torna, rispondi a questa mail e lo riapriamo.'],['Calendario','Promemoria: dentista domani','Appuntamento alle 10:30, ricordati la tessera sanitaria.']];
+ document.querySelector('[data-action=new-mail]').addEventListener('click',()=>{const [f,s,p]=news[n++%news.length];const d=new Date();const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const li=document.createElement('li');li.className='ds-list__item ds-list__item--plain mail unread'+(reduce()?'':' ds-enter');
+  li.innerHTML='<div class="ds-list__main"><p class="ds-list__title"><span class="dot" aria-hidden="true"></span><span class="ds-sr-only">Non letta: </span>'+f+'</p><p class="mail-subj">'+s+'</p><p class="ds-list__meta mail-prev">'+p+'</p></div><div class="ds-list__trail ds-list__meta"><span class="ds-mono">'+t+'</span></div>';
+  list.prepend(li);const u=list.querySelectorAll('.unread').length;document.querySelector('.mail-count').textContent=u+' non lette';});}
+// login: visible wait, then an error message
+{const b=document.querySelector('[data-action=passkey]'),msg=document.getElementById('login-msg'),label=b.querySelector('span');
+ b.addEventListener('click',()=>{if(b.getAttribute('aria-busy')==='true')return;msg.innerHTML='';b.setAttribute('aria-busy','true');label.textContent='In attesa della passkey…';
+  const sp=document.createElement('span');sp.className='spinner';sp.setAttribute('aria-hidden','true');b.querySelector('svg').replaceWith(sp);
+  setTimeout(()=>{b.removeAttribute('aria-busy');label.textContent='Accedi con la passkey';sp.replaceWith(KEY.cloneNode(true));
+   msg.innerHTML='<div class="ds-alert ds-alert--error">'+ERR+'<p><strong>Errore:</strong> passkey non riconosciuta. Riprova o scegli un altro modo per entrare.</p></div>';},1200);});
+ const KEY=b.querySelector('svg').cloneNode(true);}
+const ERR="<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"1\" y=\"1\" width=\"18\" height=\"18\" rx=\"5\" fill=\"var(--color-status-error-icon)\"/><path d=\"M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8\" stroke=\"var(--color-bg-surface)\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>";
+document.querySelectorAll('.demo-chip').forEach(c=>c.addEventListener('click',()=>c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true'))));
+</script>
+</body></html>

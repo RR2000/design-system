@@ -87,3 +87,76 @@ export const meta = {
     headWeight: 600, letterHead: '-0.02em',
   },
 };
+
+// ---------------------------------------------------------------------------------------------------------------
+// Grafite v2: semantic, product-neutral names. Sites use only these names (CSS custom properties in tokens.css).
+// Colour keys above map to `--color-*` names; no product names ever appear in a token.
+export const semantic = {
+  bg: 'color.bg', surface: 'color.bg.surface', surface2: 'color.bg.surface-2',
+  line: 'color.border', control: 'color.border.control',
+  fg: 'color.text', muted: 'color.text.muted', onAccent: 'color.text.on-accent',
+  accent: 'color.accent', accentHover: 'color.accent.hover', accentSoft: 'color.accent.soft', accentText: 'color.accent.text',
+  focus: 'color.focus',
+  pos: 'color.value.up', neg: 'color.value.down',
+  infoText: 'color.status.info.text', infoBg: 'color.status.info.bg', infoIcon: 'color.status.info.icon',
+  okText: 'color.status.success.text', okBg: 'color.status.success.bg', okIcon: 'color.status.success.icon',
+  warnText: 'color.status.warning.text', warnBg: 'color.status.warning.bg', warnIcon: 'color.status.warning.icon',
+  errText: 'color.status.error.text', errBg: 'color.status.error.bg', errIcon: 'color.status.error.icon',
+  disabledFg: 'color.disabled.text', disabledBg: 'color.disabled.bg',
+  chart: 'color.chart', // color.chart.1 ... color.chart.6
+};
+
+export const typography = {
+  'font.family.display': "'Space Grotesk', system-ui, sans-serif",
+  'font.family.text': "'Manrope', system-ui, sans-serif",
+  // Figures and technical values: see "Where the mono goes" in README.md.
+  'font.family.mono': "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+  'font.weight.mono.strong': '600', // big totals and key figures
+  'font.weight.mono.regular': '400', // tables, ids, axis ticks
+  'font.size.body': '1rem', 'font.size.reading': '1.0625rem', 'font.size.small': '0.875rem', 'font.size.eyebrow': '0.75rem',
+  // Text style label-eyebrow: small mono caps over a figure (SALDO, ENTRATE). Muted colour, AA at 12 px.
+  'text.label-eyebrow': { family: 'font.family.mono', size: '0.75rem', weight: '500', letterSpacing: '0.08em', transform: 'uppercase', color: 'color.text.muted' },
+};
+
+export const space = { 'space.1': '0.25rem', 'space.2': '0.5rem', 'space.3': '0.75rem', 'space.4': '1rem', 'space.5': '1.5rem', 'space.6': '2rem', 'space.7': '3rem', 'space.8': '4rem' };
+export const radius = { 'radius.card': '18px', 'radius.control': '999px', 'radius.media': '12px', 'radius.small': '6px' };
+export const motionTokens = {
+  'motion.duration.short': motion.durFast, 'motion.duration.medium': motion.durBase, 'motion.duration.long': motion.durSlow,
+  'motion.easing.standard': motion.easeOut, 'motion.easing.emphasized': motion.easeEmph,
+  'motion.easing.spring': motion.springLively, 'motion.easing.spring-gentle': motion.springGentle,
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// PROPOSAL: accent layer. Neutrals, type, radii and motion stay identical; only these six tokens change,
+// selected with data-accent on <html> (or on any container). Violet is the family default.
+export const accents = {
+  violet: { name: 'Viola', default: true,
+    light: { accent: '#5a3fd8', accentHover: '#4a31bb', onAccent: '#ffffff', accentSoft: '#eeebfd', accentText: '#5a3fd8', focus: '#5a3fd8' },
+    dark: { accent: '#9a86ff', accentHover: '#b0a1ff', onAccent: '#110d24', accentSoft: '#221d3d', accentText: '#b0a1ff', focus: '#b0a1ff' } },
+  magenta: { name: 'Magenta',
+    light: { accent: '#a01690', accentHover: '#85107a', onAccent: '#ffffff', accentSoft: '#fbe8f6', accentText: '#a01690', focus: '#a01690' },
+    dark: { accent: '#d24fba', accentHover: '#e06ccb', onAccent: '#1a0716', accentSoft: '#341429', accentText: '#f29bdc', focus: '#f29bdc' } },
+  ink: { name: 'Inchiostro',
+    light: { accent: '#2b2a33', accentHover: '#44434f', onAccent: '#ffffff', accentSoft: '#e9e9ef', accentText: '#2b2a33', focus: '#2b2a33' },
+    dark: { accent: '#e6e6ee', accentHover: '#ffffff', onAccent: '#16151b', accentSoft: '#2a2a34', accentText: '#f2f2f7', focus: '#e6e6ee' } },
+};
+// Candidates measured and left out (same checks; see the proposal section of grafite.html).
+export const rejectedAccents = {
+  teal: { name: 'Verde acqua', light: '#0b6e6a', dark: '#4fd1c0', why: 'è il colore di "ok": un bottone sembrerebbe uno stato riuscito' },
+  amber: { name: 'Ambra', light: '#8a5a00', dark: '#f0b43c', why: 'è il colore di "attenzione" e, in chiaro, delle uscite' },
+  blue: { name: 'Blu', light: '#2456c7', dark: '#86a9ff', why: 'è il colore di "info" e delle entrate' },
+  raspberry: { name: 'Lampone', light: '#b4234f', dark: '#ff8fae', why: 'troppo vicino al rosso di "errore", e l\u2019accento non deve essere rosso' },
+  indigo: { name: 'Indaco', light: '#3d46c2', dark: '#8e97ff', why: 'quasi uguale al viola, e ancora più vicino al blu di info/entrate' },
+};
+// Which state colours each kind of screen shows: an accent must stay clear of those (typical vision >= 15,
+// protanopia and deuteranopia >= 8, OKLab x100, same thresholds as the chart validator).
+export const stateKeys = { info: 'infoIcon', success: 'okIcon', warning: 'warnIcon', error: 'errIcon', up: 'pos', down: 'neg' };
+export const apps = [
+  { id: 'money', name: 'money', states: ['up', 'down', 'success', 'warning', 'error'], accent: 'ink', why: 'il blu vuol dire "entrata": un accento viola, che con protanopia e deuteranopia diventa blu, si confonderebbe con le entrate' },
+  { id: 'site', name: 'CV / raoulrondinella.dev', states: [], accent: 'violet', why: 'è la faccia della famiglia' },
+  { id: 'outfit', name: 'outfit', states: [], accent: 'ink', why: 'neutro: non litiga con i colori delle foto dei vestiti' },
+  { id: 'home', name: 'casa (Home Assistant)', states: ['warning'], accent: 'magenta', why: 'caldo e domestico, lontano da tutti gli stati' },
+  { id: 'homelab', name: 'homelab (ferraglia)', states: ['success', 'warning', 'error'], accent: 'violet', why: 'niente blu con significato: il viola resta lontano da ok, attenzione ed errore' },
+  { id: 'mail', name: 'webmail', states: ['error'], accent: 'violet', why: 'strumento di tutti i giorni, accento di famiglia' },
+  { id: 'login', name: 'login', states: ['error'], accent: 'violet', why: 'il login è condiviso da tutte le app: resta col colore di famiglia' },
+];
