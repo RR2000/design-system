@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system: tre direzioni</title>
+<style>
+@font-face{font-family:'Inter';src:url('fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('fonts/newsreader.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Source Sans 3';src:url('fonts/source-sans-3.woff2') format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Manrope';src:url('fonts/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
+:root{--dur-fast:120ms;--dur-base:200ms;--dur-slow:320ms;--ease-out:cubic-bezier(0.2, 0, 0, 1);--ease-emph:cubic-bezier(0.3, 0, 0, 1.0);--spring-gentle:linear(0, 0.034 1.2%, 0.131 2.5%, 0.286 4%, 0.484 5.8%, 0.683 7.9%, 0.841 10.1%, 0.944 12.4%, 1 14.9%, 1.021 17.5%, 1.02 20.6%, 1.007 26.3%, 1 33.6%, 0.999 46.9%, 1);--spring-lively:linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.077 23.1%, 1.089 26.3%, 1.071 30.4%, 1.019 38.5%, 0.996 45.9%, 0.991 54.4%, 1.001 79.4%, 1);
+  --page-bg:#eef0f3;--page-fg:#14171c;--page-muted:#4f5663;--page-line:#d5d9e0;--page-focus:#1f5bd6;color-scheme:light dark}
+@media (prefers-color-scheme: dark){:root:where(:not([data-page="light"])){--page-bg:#0b0c0f;--page-fg:#e9ebef;--page-muted:#a2a8b3;--page-line:#2a2e36;--page-focus:#86a9ff}}
+:root[data-page="dark"]{--page-bg:#0b0c0f;--page-fg:#e9ebef;--page-muted:#a2a8b3;--page-line:#2a2e36;--page-focus:#86a9ff}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page-bg);color:var(--page-fg);font:16px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:1rem;top:-4rem;background:var(--page-fg);color:var(--page-bg);padding:.6rem 1rem;border-radius:8px;z-index:10}
+.skip:focus{top:1rem;outline:2px solid var(--page-focus);outline-offset:2px}
+:focus-visible{outline:2px solid var(--page-focus);outline-offset:2px}
+.page-head{max-width:72rem;margin:0 auto;padding:2.5rem 1.25rem 1rem}
+.page-head h1{font-size:clamp(1.6rem,1.2rem + 1.6vw,2.3rem);line-height:1.15;margin:0 0 .6rem;letter-spacing:-.02em}
+.page-head p{max-width:46rem;color:var(--page-muted);margin:.4rem 0}
+.page-head ul{color:var(--page-muted);max-width:46rem;padding-left:1.2rem}
+.controls{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-top:1.2rem}
+.controls fieldset{border:0;padding:0;margin:0}
+.controls legend{font-weight:600;font-size:.9rem;margin-bottom:.3rem}
+.pill-group{display:flex;flex-wrap:wrap;gap:.4rem}
+.pill-group label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .9rem;border:1px solid var(--page-line);border-radius:999px;cursor:pointer;background:transparent}
+.pill-group label:has(input:checked){border-color:var(--page-fg);font-weight:600}
+.pill-group input{accent-color:var(--page-focus);width:1.1rem;height:1.1rem;margin:0}
+.pill-group input:focus-visible{outline:none}
+.pill-group label:has(input:focus-visible){outline:2px solid var(--page-focus);outline-offset:2px}
+main{max-width:120rem;margin:0 auto;padding:1rem 1.25rem 4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.25rem;align-items:start}
+
+/* ---------- a direction ---------- */
+.dir{background:var(--bg);color:var(--fg);font-family:var(--font-text);border-radius:calc(var(--radius-card) + 6px);border:1px solid var(--line);min-width:0;
+  transition:background-color var(--dur-slow) var(--ease-out),color var(--dur-slow) var(--ease-out)}
+.dir-in{padding:1.5rem 1.25rem 2rem}
+.dir h2,.dir h3,.dir h4,.dir .hero,.dir .cv-name,.spec-display{font-family:var(--font-display);font-weight:var(--head-weight);letter-spacing:var(--head-tracking)}
+.dir h2{font-size:2rem;line-height:1.1;margin:.1rem 0 .5rem}
+.dir h3{font-size:1.15rem;margin:2rem 0 .75rem}
+.dir h4{font-size:.95rem;margin:1rem 0 .5rem}
+.eyebrow{margin:0;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.08em}
+.mood{margin:.2rem 0 1rem;color:var(--muted)}
+.small,.note{font-size:.92rem;color:var(--muted)}
+.muted{color:var(--muted)}
+.dir a{color:var(--accent-text);text-underline-offset:.18em}
+.dir :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.seg{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.35rem}
+.seg legend{font-size:.85rem;color:var(--muted);margin-bottom:.3rem;padding:0}
+.seg label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .8rem;border:1px solid var(--line);border-radius:var(--radius-ctl);cursor:pointer;background:var(--surface)}
+.seg label:has(input:checked){border-color:var(--accent);color:var(--accent-text);font-weight:600}
+.seg input{accent-color:var(--accent);margin:0;width:1.05rem;height:1.05rem}
+.dir .seg input:focus-visible{outline:none}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.specimen{display:flex;align-items:baseline;gap:1.2rem;margin:.2rem 0}
+.spec-display{font-size:3.4rem;line-height:1}
+.spec-fig{font-family:var(--font-figures);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.ramp{list-style:none;padding:0;margin:0 0 .8rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.5rem}
+.ramp li{display:flex;flex-direction:column;gap:.25rem;font-size:.78rem;color:var(--muted)}
+.sw{display:block;height:2.4rem;border-radius:calc(var(--radius-ctl) / 2 + 2px);border:1px solid var(--line)}
+.dir-grafite .sw{border-radius:10px}
+.sim{display:grid;gap:.4rem}
+.simrow{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center}
+.simlabel{flex:0 0 7.5rem}
+.simsw{flex:1 1 14rem}
+.simlabel{font-size:.82rem;color:var(--muted)}
+.simsw{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.simsw span{width:1.25rem;height:1.25rem;border-radius:4px;display:inline-block}
+.simsw i{display:inline-flex}
+.ico{width:1.15rem;height:1.15rem;flex:none}
+
+.card{background:var(--surface);border:var(--card-border);border-radius:var(--radius-card);box-shadow:var(--shadow);padding:1.1rem;transition:background-color var(--dur-slow) var(--ease-out)}
+.label{margin:0;color:var(--muted);font-size:.88rem}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap}
+.hero{margin:.1rem 0 0;font-size:clamp(1.7rem,1.3rem + 1.6vw,2.2rem);white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero .count{font-family:var(--font-figures)}
+.dir-quiete .hero .count{font-family:var(--font-text);font-weight:640}
+.delta{margin:.25rem 0 .6rem;font-weight:600}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.spark{width:100%;height:auto;display:block;margin:.25rem 0 .75rem}
+.switch{display:flex;gap:.3rem;padding:.25rem;background:var(--surface2);border-radius:calc(var(--radius-ctl) + 4px);margin-bottom:.9rem;width:max-content;max-width:100%;flex-wrap:wrap}
+.tab{font:inherit;min-height:44px;padding:0 1rem;border:0;border-radius:var(--radius-ctl);background:transparent;color:var(--muted);cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:0 0 0 1px var(--control)}
+.dir-carta .switch{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:1rem}
+.dir-carta .tab{border-radius:0;padding:0 .2rem;border-bottom:2px solid transparent}
+.dir-carta .tab[aria-pressed="true"]{box-shadow:none;background:transparent;border-bottom-color:var(--accent)}
+.views{view-transition-name:none}
+.stack{width:100%;height:16px;display:block;margin:.5rem 0}
+.legend{list-style:none;padding:0;margin:.25rem 0 .6rem;display:grid;gap:.2rem}
+.legend li{display:grid;grid-template-columns:.9rem 1fr auto;gap:.5rem;align-items:center;font-size:.92rem}
+.key{width:.75rem;height:.75rem;border-radius:3px}
+.lval{font-variant-numeric:tabular-nums}
+.expand{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-slow) var(--ease-emph)}
+.expand.open{grid-template-rows:1fr}
+.expand-in{overflow:hidden;min-height:0}
+.expand-in p{margin:.5rem 0 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:.82rem;padding:.4rem .3rem;border-bottom:1px solid var(--line)}
+td{padding:.55rem .3rem;border-bottom:1px solid var(--line);vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--font-text)}
+.dir-quiete .num{font-family:var(--font-figures);font-size:.88rem}
+.cv{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.avatar{width:3.5rem;height:3.5rem;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text);font-family:var(--font-display);font-weight:700;font-size:1.2rem}
+.dir-carta .avatar{border-radius:4px}
+.cv-name{margin:0;font-size:1.45rem;line-height:1.2}
+.cv-role{margin:.1rem 0;color:var(--muted)}
+.cv-links{margin:.2rem 0 0;display:flex;flex-wrap:wrap;gap:.25rem 1rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 .9rem}
+.btn{font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:0 1.1rem;border-radius:var(--radius-ctl);border:1px solid transparent;cursor:pointer;
+  transition:background-color var(--dur-fast) var(--ease-out),transform var(--dur-base) var(--ease-press),box-shadow var(--dur-fast) var(--ease-out)}
+.btn-sm{min-height:44px;padding:0 .85rem;font-size:.92rem}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:var(--surface);color:var(--fg);border-color:var(--control)}
+.btn-secondary:hover{background:var(--surface2)}
+.btn-ghost{background:transparent;color:var(--accent-text)}
+.btn-ghost:hover{background:var(--accent-soft)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{background:var(--disabled-bg);color:var(--disabled-fg);border-color:transparent;cursor:not-allowed}
+.focus-demo{outline:2px solid var(--focus);outline-offset:2px;cursor:default}
+.field{display:grid;gap:.3rem;margin:0 0 .9rem}
+.field label{font-weight:600;font-size:.92rem}
+.field input[type=text],.field select{font:inherit;color:var(--fg);background:var(--surface);min-height:44px;padding:0 .8rem;border:1px solid var(--control);border-radius:var(--radius-ctl);width:100%;max-width:22rem}
+.dir-grafite .field input[type=text],.dir-grafite .field select{border-radius:12px}
+.field input:focus-visible,.field select:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.field input[aria-invalid=true]{border-color:var(--err-text);border-width:2px}
+.field input:disabled{background:var(--disabled-bg);color:var(--disabled-fg);border-style:dashed}
+.err-msg{display:flex;gap:.4rem;align-items:flex-start;color:var(--err-text);margin:0;font-size:.92rem}
+.check{grid-template-columns:auto 1fr;align-items:center;gap:.6rem}
+.check input{width:1.5rem;height:1.5rem;accent-color:var(--accent);margin:0}
+.check label{font-weight:400}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .6rem;border-radius:var(--radius-badge);background:var(--surface2);color:var(--fg);font-size:.82rem;font-weight:600;border:1px solid var(--line);white-space:nowrap}
+td .badge{margin-left:.3rem}
+.badge .ico{width:.95rem;height:.95rem}
+.st-ok{background:var(--ok-bg);color:var(--ok-text)}
+.st-warn{background:var(--warn-bg);color:var(--warn-text)}
+.st-err{background:var(--err-bg);color:var(--err-text)}
+.st-info{background:var(--info-bg);color:var(--info-text)}
+.alert{display:flex;gap:.6rem;align-items:flex-start;padding:.75rem .9rem;border-radius:var(--radius-ctl);margin:0 0 .5rem;border:1px solid var(--line)}
+.dir-grafite .alert{border-radius:14px}
+.alert p{margin:0}
+.al-ok{background:var(--ok-bg);color:var(--ok-text)}
+.al-warn{background:var(--warn-bg);color:var(--warn-text)}
+.al-err{background:var(--err-bg);color:var(--err-text)}
+.moves{list-style:none;padding:0;margin:.75rem 0 0}
+.moves li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem .1rem;border-bottom:1px solid var(--line)}
+.moves li.enter{animation:enter var(--dur-slow) var(--ease-press) both}
+@keyframes enter{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--dur-slow)}
+.dash .views{view-transition-name:var(--vt-name, none)}
+
+/* reduced motion: system setting or the page toggle. Movement becomes a short fade or nothing. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:1ms !important;animation-duration:1ms !important;scroll-behavior:auto !important}
+  .moves li.enter{animation:fade var(--dur-fast) linear both !important}
+  .btn:active:not(:disabled){transform:none}
+}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{transition-duration:1ms !important;animation-duration:1ms !important}
+html.reduce-motion .moves li.enter{animation:fade 120ms linear both !important}
+html.reduce-motion .btn:active:not(:disabled){transform:none}
+@media (forced-colors: active){.sw,.simsw span,.key{forced-color-adjust:none}.btn{border:1px solid ButtonText}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Salta alle direzioni</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<filter id="f-protan"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+<filter id="f-deutan"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.01182 0.04294 0.968881 0 0  0 0 0 1 0"/></filter>
+</svg>
+<header class="page-head">
+<h1>Tre direzioni per il design system</h1>
+<p>Tutte e tre sono calme e pulite; cambiano carattere, colore, forma e movimento. Scegli guardando gli esempi veri: cruscotto, CV, bottoni, campi, avvisi.</p>
+<p>Regole comuni a tutte e tre (non si scelgono, valgono sempre):</p>
+<ul>
+<li>Contrasti WCAG 2.2 AA in chiaro e in scuro: testo almeno 4,5:1, bordi dei campi e focus almeno 3:1.</li>
+<li>Mai un significato affidato al solo colore: stati con icona e parola, importi con segno e freccia (▲ entrate, ▼ uscite).</li>
+<li>Palette pensate per chi ha un daltonismo: niente coppie rosso/verde, le differenze passano su blu/giallo e sulla luminosità.</li>
+<li>Focus sempre visibile, bersagli tattili da 44 px, testo che regge lo zoom al 200% e schermi stretti fino a 320 px.</li>
+<li>Movimento breve (sotto i 400 ms) e solo per spiegare un cambiamento; con il movimento ridotto diventa una dissolvenza o niente.</li>
+</ul>
+<div class="controls">
+<fieldset><legend>Tema di tutte le colonne</legend><div class="pill-group">
+<label><input type="radio" name="all-theme" value="system" checked> Sistema</label>
+<label><input type="radio" name="all-theme" value="light"> Chiaro</label>
+<label><input type="radio" name="all-theme" value="dark"> Scuro</label></div></fieldset>
+<fieldset><legend>Simula la visione dei colori</legend><div class="pill-group">
+<label><input type="radio" name="sim" value="none" checked> Tipica</label>
+<label><input type="radio" name="sim" value="protan"> Protanopia</label>
+<label><input type="radio" name="sim" value="deutan"> Deuteranopia</label></div></fieldset>
+<fieldset><legend>Movimento</legend><div class="pill-group">
+<label><input type="checkbox" id="rm"> Simula movimento ridotto</label></div></fieldset>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<article class="dir dir-quiete" id="dir-quiete" aria-labelledby="quiete-h">
+<div class="dir-in">
+<header class="dir-head">
+  <p class="eyebrow">Direzione 1</p>
+  <h2 id="quiete-h">Quiete</h2>
+  <p class="mood">Fredda e silenziosa: grigi azzurrati, un solo blu deciso, tanta aria. Fa pensare a una buona app di banca.</p>
+  <fieldset class="seg" data-scope="quiete">
+    <legend>Tema di questa colonna</legend>
+    <label><input type="radio" name="theme-quiete" value="system" checked> Sistema</label>
+    <label><input type="radio" name="theme-quiete" value="light"> Chiaro</label>
+    <label><input type="radio" name="theme-quiete" value="dark"> Scuro</label>
+  </fieldset>
+</header>
+
+<section aria-labelledby="quiete-type-h"><h3 id="quiete-type-h">Caratteri</h3>
+  <p class="specimen"><span class="spec-display">Aa</span><span class="spec-fig">1.234,56</span></p>
+  <p class="small">Inter per tutto il testo, IBM Plex Mono per cifre e dettagli tecnici.</p>
+</section>
+
+<section aria-labelledby="quiete-col-h"><h3 id="quiete-col-h">Colori</h3>
+  <ul class="ramp" aria-label="Neutri"><li><span class="sw" style="background:var(--bg)"></span><span class="swl">Sfondo</span></li><li><span class="sw" style="background:var(--surface)"></span><span class="swl">Superficie</span></li><li><span class="sw" style="background:var(--surface2)"></span><span class="swl">Superficie 2</span></li><li><span class="sw" style="background:var(--line)"></span><span class="swl">Linea</span></li><li><span class="sw" style="background:var(--control)"></span><span class="swl">Bordo campi</span></li><li><span class="sw" style="background:var(--muted)"></span><span class="swl">Testo secondario</span></li><li><span class="sw" style="background:var(--fg)"></span><span class="swl">Testo</span></li></ul>
+<ul class="ramp" aria-label="Accento e valori">
+<li><span class="sw" style="background:var(--accent)"></span><span class="swl">Accento</span></li>
+<li><span class="sw" style="background:var(--pos)"></span><span class="swl">Entrate (+ ▲)</span></li>
+<li><span class="sw" style="background:var(--neg)"></span><span class="swl">Uscite (− ▼)</span></li>
+</ul>
+<ul class="ramp" aria-label="Grafici"><li><span class="sw" style="background:var(--chart-1)"></span><span class="swl">Serie 1</span></li><li><span class="sw" style="background:var(--chart-2)"></span><span class="swl">Serie 2</span></li><li><span class="sw" style="background:var(--chart-3)"></span><span class="swl">Serie 3</span></li><li><span class="sw" style="background:var(--chart-4)"></span><span class="swl">Serie 4</span></li><li><span class="sw" style="background:var(--chart-5)"></span><span class="swl">Serie 5</span></li><li><span class="sw" style="background:var(--chart-6)"></span><span class="swl">Serie 6</span></li></ul>
+  <h4>Come appaiono con il daltonismo</h4>
+  <div class="sim"><div class="simrow"><span class="simlabel">Visione tipica</span><div class="simsw" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div><div class="simrow"><span class="simlabel">Protanopia</span><div class="simsw" style="filter:url(#f-protan)" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div><div class="simrow"><span class="simlabel">Deuteranopia</span><div class="simsw" style="filter:url(#f-deutan)" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div></div>
+<p class="note">Stessi colori simulati per chi distingue poco il rosso (protanopia) o il verde (deuteranopia). Ordine: accento, entrate, uscite, ok, attenzione, errore, 6 serie dei grafici. Lo stato non dipende mai dal solo colore: c’è sempre forma e parola.</p>
+</section>
+
+<section aria-labelledby="quiete-shape-h"><h3 id="quiete-shape-h">Forma e movimento</h3>
+  <p class="small">Angoli morbidi ma non tondi (12 px), ombre leggerissime in chiaro, solo superfici a gradini in scuro. Movimento a molla appena accennata: le cose si assestano, non rimbalzano.</p>
+</section>
+
+<section aria-labelledby="quiete-dash-h"><h3 id="quiete-dash-h">Esempio: cruscotto di money</h3>
+  <div class="card dash" data-view="overview">
+    <div class="dash-top">
+      <div>
+        <p class="label">Patrimonio</p>
+        <p class="hero"><span class="count" aria-hidden="true" data-value="48320.15">48.320,15</span><span class="cur" aria-hidden="true"> €</span><span class="sr-only" aria-live="polite">48.320,15 euro</span></p>
+        <p class="delta pos"><span aria-hidden="true">▲</span> +1,8% <span class="muted">questo mese</span></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="refresh">Aggiorna</button>
+    </div>
+    <svg class="spark" viewBox="0 0 280 64" role="img" aria-labelledby="quiete-spark-t"><title id="quiete-spark-t">Patrimonio negli ultimi 12 mesi: da 41,2 a 48,3 migliaia di euro, in crescita</title>
+<line x1="0" x2="280" y1="63" y2="63" stroke="var(--line)" stroke-width="1"/>
+<path d="M4 54 L29 50 L53 47 L78 48 L103 43 L128 38 L152 36 L177 31 L202 27 L227 23 L251 16 L276 11 L276 64 L4 64 Z" fill="var(--chart-1)" opacity=".10"/><path d="M4 54 L29 50 L53 47 L78 48 L103 43 L128 38 L152 36 L177 31 L202 27 L227 23 L251 16 L276 11" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="276" cy="11" r="4.5" fill="var(--chart-1)" stroke="var(--surface)" stroke-width="2"/></svg>
+    <div class="switch" role="group" aria-label="Vista del cruscotto">
+      <button type="button" class="tab" aria-pressed="true" data-view-to="overview">Panoramica</button>
+      <button type="button" class="tab" aria-pressed="false" data-view-to="moves">Movimenti</button>
+    </div>
+    <div class="views">
+      <div class="view view-overview">
+        <p class="label">Spese di dicembre · 1.625,00 €</p>
+        <svg class="stack" viewBox="0 0 300 16" preserveAspectRatio="none" role="img" aria-labelledby="quiete-stack-t"><title id="quiete-stack-t">Spese di dicembre per categoria, totale 1.625,00 euro: dettaglio nella legenda</title><rect x="0" y="0" width="147" height="16" fill="var(--chart-1)" rx="3"><title>Casa: 820,00 €</title></rect><rect x="149" y="0" width="74" height="16" fill="var(--chart-2)" ><title>Spesa: 410,00 €</title></rect><rect x="225" y="0" width="29" height="16" fill="var(--chart-3)" ><title>Trasporti: 160,00 €</title></rect><rect x="256" y="0" width="25" height="16" fill="var(--chart-4)" ><title>Svago: 140,00 €</title></rect><rect x="283" y="0" width="17" height="16" fill="var(--chart-5)"  rx="3"><title>Altro: 95,00 €</title></rect></svg>
+        <ul class="legend"><li><span class="key" style="background:var(--chart-1)" aria-hidden="true"></span><span class="lname">Casa</span><span class="lval">820,00 €</span></li><li><span class="key" style="background:var(--chart-2)" aria-hidden="true"></span><span class="lname">Spesa</span><span class="lval">410,00 €</span></li><li><span class="key" style="background:var(--chart-3)" aria-hidden="true"></span><span class="lname">Trasporti</span><span class="lval">160,00 €</span></li><li><span class="key" style="background:var(--chart-4)" aria-hidden="true"></span><span class="lname">Svago</span><span class="lval">140,00 €</span></li><li><span class="key" style="background:var(--chart-5)" aria-hidden="true"></span><span class="lname">Altro</span><span class="lval">95,00 €</span></li></ul>
+        <button type="button" class="btn btn-ghost btn-sm expander" aria-expanded="false" aria-controls="quiete-more">Mostra dettagli</button>
+        <div class="expand" id="quiete-more"><div class="expand-in" inert>
+          <p class="small">La casa pesa il 50% delle spese del mese. Rispetto a novembre la spesa è scesa di 38,20 €, i trasporti sono saliti di 12,00 €.</p>
+        </div></div>
+      </div>
+      <div class="view view-moves" hidden>
+        <table>
+          <caption class="sr-only">Ultimi movimenti</caption>
+          <thead><tr><th scope="col">Data</th><th scope="col">Descrizione</th><th scope="col" class="num">Importo</th></tr></thead>
+          <tbody>
+            <tr><td>12 dic</td><td>Stipendio <span class="badge">Entrate</span></td><td class="num pos"><span aria-hidden="true">▲ </span>+1.950,00 €</td></tr>
+            <tr><td>13 dic</td><td>Supermercato <span class="badge">Spesa</span></td><td class="num neg"><span aria-hidden="true">▼ </span>−42,90 €</td></tr>
+            <tr><td>14 dic</td><td>Abbonamento GTT <span class="badge">Trasporti</span></td><td class="num neg"><span aria-hidden="true">▼ </span>−38,00 €</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="quiete-cv-h"><h3 id="quiete-cv-h">Esempio: intestazione del CV</h3>
+  <div class="card cv">
+    <div class="avatar" aria-hidden="true">RR</div>
+    <div>
+      <p class="cv-name">Raoul Rondinella</p>
+      <p class="cv-role">Software engineer · Torino</p>
+      <p class="cv-links"><a href="https://raoulrondinella.dev">raoulrondinella.dev</a><a href="https://github.com/RR2000">github.com/RR2000</a></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="quiete-ctl-h"><h3 id="quiete-ctl-h">Bottoni e campi</h3>
+  <div class="row">
+    <button type="button" class="btn btn-primary">Salva</button>
+    <button type="button" class="btn btn-secondary">Annulla</button>
+    <button type="button" class="btn btn-ghost">Altro</button>
+    <button type="button" class="btn btn-primary" disabled>Disattivo</button>
+  </div>
+  <div class="row"><span class="btn btn-primary focus-demo" aria-hidden="true">Così appare il focus</span></div>
+  <div class="field">
+    <label for="quiete-amount">Importo</label>
+    <input id="quiete-amount" type="text" inputmode="decimal" value="42,90" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="quiete-cat">Categoria</label>
+    <select id="quiete-cat"><option>Spesa</option><option>Casa</option><option>Trasporti</option></select>
+  </div>
+  <div class="field">
+    <label for="quiete-iban">IBAN</label>
+    <input id="quiete-iban" type="text" value="IT60 X054" aria-invalid="true" aria-describedby="quiete-iban-err" autocomplete="off">
+    <p class="err-msg" id="quiete-iban-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg><span><strong>Errore:</strong> l’IBAN è troppo corto.</span></p>
+  </div>
+  <div class="field">
+    <label for="quiete-dis">Conto (non modificabile)</label>
+    <input id="quiete-dis" type="text" value="Conto principale" disabled>
+  </div>
+  <div class="field check"><input id="quiete-chk" type="checkbox" checked><label for="quiete-chk">Ricordami i pagamenti in scadenza</label></div>
+</section>
+
+<section aria-labelledby="quiete-badge-h"><h3 id="quiete-badge-h">Etichette</h3>
+  <p class="row">
+    <span class="badge">Spesa</span><span class="badge">Casa</span>
+    <span class="badge st st-ok"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pagato</span>
+    <span class="badge st st-warn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg>In scadenza</span>
+    <span class="badge st st-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg>Errore</span>
+    <span class="badge st st-info"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="var(--info-icon)" stroke-width="2"/><path d="M10 9v5" stroke="var(--info-icon)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="6" r="1.2" fill="var(--info-icon)"/></svg>Novità</span>
+  </p>
+</section>
+
+<section aria-labelledby="quiete-alert-h"><h3 id="quiete-alert-h">Avvisi</h3>
+  <div class="alert al-ok"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><strong>Fatto:</strong> estratto conto importato, 124 movimenti.</p></div>
+  <div class="alert al-warn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg><p><strong>Attenzione:</strong> la rata del condominio scade venerdì.</p></div>
+  <div class="alert al-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg><p><strong>Errore:</strong> la banca non risponde. Riprovo tra 10 minuti.</p></div>
+</section>
+
+<section aria-labelledby="quiete-list-h"><h3 id="quiete-list-h">Movimento: elementi che entrano</h3>
+  <button type="button" class="btn btn-secondary btn-sm" data-action="add">Aggiungi un movimento</button>
+  <ul class="moves" aria-live="polite">
+    <li><span>Caffè</span><span class="num neg"><span aria-hidden="true">▼ </span>−1,30 €</span></li>
+    <li><span>Rimborso</span><span class="num pos"><span aria-hidden="true">▲ </span>+25,00 €</span></li>
+  </ul>
+</section>
+</div>
+</article>
+<article class="dir dir-carta" id="dir-carta" aria-labelledby="carta-h">
+<div class="dir-in">
+<header class="dir-head">
+  <p class="eyebrow">Direzione 2</p>
+  <h2 id="carta-h">Carta</h2>
+  <p class="mood">Calda e editoriale: carta avorio, inchiostro, un verde petrolio. Sembra un bel libro più che un’app.</p>
+  <fieldset class="seg" data-scope="carta">
+    <legend>Tema di questa colonna</legend>
+    <label><input type="radio" name="theme-carta" value="system" checked> Sistema</label>
+    <label><input type="radio" name="theme-carta" value="light"> Chiaro</label>
+    <label><input type="radio" name="theme-carta" value="dark"> Scuro</label>
+  </fieldset>
+</header>
+
+<section aria-labelledby="carta-type-h"><h3 id="carta-type-h">Caratteri</h3>
+  <p class="specimen"><span class="spec-display">Aa</span><span class="spec-fig">1.234,56</span></p>
+  <p class="small">Newsreader (serif) per titoli e cifre grandi, Source Sans 3 per il testo.</p>
+</section>
+
+<section aria-labelledby="carta-col-h"><h3 id="carta-col-h">Colori</h3>
+  <ul class="ramp" aria-label="Neutri"><li><span class="sw" style="background:var(--bg)"></span><span class="swl">Sfondo</span></li><li><span class="sw" style="background:var(--surface)"></span><span class="swl">Superficie</span></li><li><span class="sw" style="background:var(--surface2)"></span><span class="swl">Superficie 2</span></li><li><span class="sw" style="background:var(--line)"></span><span class="swl">Linea</span></li><li><span class="sw" style="background:var(--control)"></span><span class="swl">Bordo campi</span></li><li><span class="sw" style="background:var(--muted)"></span><span class="swl">Testo secondario</span></li><li><span class="sw" style="background:var(--fg)"></span><span class="swl">Testo</span></li></ul>
+<ul class="ramp" aria-label="Accento e valori">
+<li><span class="sw" style="background:var(--accent)"></span><span class="swl">Accento</span></li>
+<li><span class="sw" style="background:var(--pos)"></span><span class="swl">Entrate (+ ▲)</span></li>
+<li><span class="sw" style="background:var(--neg)"></span><span class="swl">Uscite (− ▼)</span></li>
+</ul>
+<ul class="ramp" aria-label="Grafici"><li><span class="sw" style="background:var(--chart-1)"></span><span class="swl">Serie 1</span></li><li><span class="sw" style="background:var(--chart-2)"></span><span class="swl">Serie 2</span></li><li><span class="sw" style="background:var(--chart-3)"></span><span class="swl">Serie 3</span></li><li><span class="sw" style="background:var(--chart-4)"></span><span class="swl">Serie 4</span></li><li><span class="sw" style="background:var(--chart-5)"></span><span class="swl">Serie 5</span></li><li><span class="sw" style="background:var(--chart-6)"></span><span class="swl">Serie 6</span></li></ul>
+  <h4>Come appaiono con il daltonismo</h4>
+  <div class="sim"><div class="simrow"><span class="simlabel">Visione tipica</span><div class="simsw" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div><div class="simrow"><span class="simlabel">Protanopia</span><div class="simsw" style="filter:url(#f-protan)" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div><div class="simrow"><span class="simlabel">Deuteranopia</span><div class="simsw" style="filter:url(#f-deutan)" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div></div>
+<p class="note">Stessi colori simulati per chi distingue poco il rosso (protanopia) o il verde (deuteranopia). Ordine: accento, entrate, uscite, ok, attenzione, errore, 6 serie dei grafici. Lo stato non dipende mai dal solo colore: c’è sempre forma e parola.</p>
+</section>
+
+<section aria-labelledby="carta-shape-h"><h3 id="carta-shape-h">Forma e movimento</h3>
+  <p class="small">Angoli quasi vivi (4 px), nessuna ombra: separano solo linee sottili, come su una pagina stampata. Movimento sobrio: dissolvenze e scorrimenti brevi, niente molle.</p>
+</section>
+
+<section aria-labelledby="carta-dash-h"><h3 id="carta-dash-h">Esempio: cruscotto di money</h3>
+  <div class="card dash" data-view="overview">
+    <div class="dash-top">
+      <div>
+        <p class="label">Patrimonio</p>
+        <p class="hero"><span class="count" aria-hidden="true" data-value="48320.15">48.320,15</span><span class="cur" aria-hidden="true"> €</span><span class="sr-only" aria-live="polite">48.320,15 euro</span></p>
+        <p class="delta pos"><span aria-hidden="true">▲</span> +1,8% <span class="muted">questo mese</span></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="refresh">Aggiorna</button>
+    </div>
+    <svg class="spark" viewBox="0 0 280 64" role="img" aria-labelledby="carta-spark-t"><title id="carta-spark-t">Patrimonio negli ultimi 12 mesi: da 41,2 a 48,3 migliaia di euro, in crescita</title>
+<line x1="0" x2="280" y1="63" y2="63" stroke="var(--line)" stroke-width="1"/>
+<path d="M4 54 L29 50 L53 47 L78 48 L103 43 L128 38 L152 36 L177 31 L202 27 L227 23 L251 16 L276 11 L276 64 L4 64 Z" fill="var(--chart-1)" opacity=".10"/><path d="M4 54 L29 50 L53 47 L78 48 L103 43 L128 38 L152 36 L177 31 L202 27 L227 23 L251 16 L276 11" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="276" cy="11" r="4.5" fill="var(--chart-1)" stroke="var(--surface)" stroke-width="2"/></svg>
+    <div class="switch" role="group" aria-label="Vista del cruscotto">
+      <button type="button" class="tab" aria-pressed="true" data-view-to="overview">Panoramica</button>
+      <button type="button" class="tab" aria-pressed="false" data-view-to="moves">Movimenti</button>
+    </div>
+    <div class="views">
+      <div class="view view-overview">
+        <p class="label">Spese di dicembre · 1.625,00 €</p>
+        <svg class="stack" viewBox="0 0 300 16" preserveAspectRatio="none" role="img" aria-labelledby="carta-stack-t"><title id="carta-stack-t">Spese di dicembre per categoria, totale 1.625,00 euro: dettaglio nella legenda</title><rect x="0" y="0" width="147" height="16" fill="var(--chart-1)" rx="3"><title>Casa: 820,00 €</title></rect><rect x="149" y="0" width="74" height="16" fill="var(--chart-2)" ><title>Spesa: 410,00 €</title></rect><rect x="225" y="0" width="29" height="16" fill="var(--chart-3)" ><title>Trasporti: 160,00 €</title></rect><rect x="256" y="0" width="25" height="16" fill="var(--chart-4)" ><title>Svago: 140,00 €</title></rect><rect x="283" y="0" width="17" height="16" fill="var(--chart-5)"  rx="3"><title>Altro: 95,00 €</title></rect></svg>
+        <ul class="legend"><li><span class="key" style="background:var(--chart-1)" aria-hidden="true"></span><span class="lname">Casa</span><span class="lval">820,00 €</span></li><li><span class="key" style="background:var(--chart-2)" aria-hidden="true"></span><span class="lname">Spesa</span><span class="lval">410,00 €</span></li><li><span class="key" style="background:var(--chart-3)" aria-hidden="true"></span><span class="lname">Trasporti</span><span class="lval">160,00 €</span></li><li><span class="key" style="background:var(--chart-4)" aria-hidden="true"></span><span class="lname">Svago</span><span class="lval">140,00 €</span></li><li><span class="key" style="background:var(--chart-5)" aria-hidden="true"></span><span class="lname">Altro</span><span class="lval">95,00 €</span></li></ul>
+        <button type="button" class="btn btn-ghost btn-sm expander" aria-expanded="false" aria-controls="carta-more">Mostra dettagli</button>
+        <div class="expand" id="carta-more"><div class="expand-in" inert>
+          <p class="small">La casa pesa il 50% delle spese del mese. Rispetto a novembre la spesa è scesa di 38,20 €, i trasporti sono saliti di 12,00 €.</p>
+        </div></div>
+      </div>
+      <div class="view view-moves" hidden>
+        <table>
+          <caption class="sr-only">Ultimi movimenti</caption>
+          <thead><tr><th scope="col">Data</th><th scope="col">Descrizione</th><th scope="col" class="num">Importo</th></tr></thead>
+          <tbody>
+            <tr><td>12 dic</td><td>Stipendio <span class="badge">Entrate</span></td><td class="num pos"><span aria-hidden="true">▲ </span>+1.950,00 €</td></tr>
+            <tr><td>13 dic</td><td>Supermercato <span class="badge">Spesa</span></td><td class="num neg"><span aria-hidden="true">▼ </span>−42,90 €</td></tr>
+            <tr><td>14 dic</td><td>Abbonamento GTT <span class="badge">Trasporti</span></td><td class="num neg"><span aria-hidden="true">▼ </span>−38,00 €</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="carta-cv-h"><h3 id="carta-cv-h">Esempio: intestazione del CV</h3>
+  <div class="card cv">
+    <div class="avatar" aria-hidden="true">RR</div>
+    <div>
+      <p class="cv-name">Raoul Rondinella</p>
+      <p class="cv-role">Software engineer · Torino</p>
+      <p class="cv-links"><a href="https://raoulrondinella.dev">raoulrondinella.dev</a><a href="https://github.com/RR2000">github.com/RR2000</a></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="carta-ctl-h"><h3 id="carta-ctl-h">Bottoni e campi</h3>
+  <div class="row">
+    <button type="button" class="btn btn-primary">Salva</button>
+    <button type="button" class="btn btn-secondary">Annulla</button>
+    <button type="button" class="btn btn-ghost">Altro</button>
+    <button type="button" class="btn btn-primary" disabled>Disattivo</button>
+  </div>
+  <div class="row"><span class="btn btn-primary focus-demo" aria-hidden="true">Così appare il focus</span></div>
+  <div class="field">
+    <label for="carta-amount">Importo</label>
+    <input id="carta-amount" type="text" inputmode="decimal" value="42,90" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="carta-cat">Categoria</label>
+    <select id="carta-cat"><option>Spesa</option><option>Casa</option><option>Trasporti</option></select>
+  </div>
+  <div class="field">
+    <label for="carta-iban">IBAN</label>
+    <input id="carta-iban" type="text" value="IT60 X054" aria-invalid="true" aria-describedby="carta-iban-err" autocomplete="off">
+    <p class="err-msg" id="carta-iban-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg><span><strong>Errore:</strong> l’IBAN è troppo corto.</span></p>
+  </div>
+  <div class="field">
+    <label for="carta-dis">Conto (non modificabile)</label>
+    <input id="carta-dis" type="text" value="Conto principale" disabled>
+  </div>
+  <div class="field check"><input id="carta-chk" type="checkbox" checked><label for="carta-chk">Ricordami i pagamenti in scadenza</label></div>
+</section>
+
+<section aria-labelledby="carta-badge-h"><h3 id="carta-badge-h">Etichette</h3>
+  <p class="row">
+    <span class="badge">Spesa</span><span class="badge">Casa</span>
+    <span class="badge st st-ok"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pagato</span>
+    <span class="badge st st-warn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg>In scadenza</span>
+    <span class="badge st st-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg>Errore</span>
+    <span class="badge st st-info"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="var(--info-icon)" stroke-width="2"/><path d="M10 9v5" stroke="var(--info-icon)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="6" r="1.2" fill="var(--info-icon)"/></svg>Novità</span>
+  </p>
+</section>
+
+<section aria-labelledby="carta-alert-h"><h3 id="carta-alert-h">Avvisi</h3>
+  <div class="alert al-ok"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><strong>Fatto:</strong> estratto conto importato, 124 movimenti.</p></div>
+  <div class="alert al-warn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg><p><strong>Attenzione:</strong> la rata del condominio scade venerdì.</p></div>
+  <div class="alert al-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg><p><strong>Errore:</strong> la banca non risponde. Riprovo tra 10 minuti.</p></div>
+</section>
+
+<section aria-labelledby="carta-list-h"><h3 id="carta-list-h">Movimento: elementi che entrano</h3>
+  <button type="button" class="btn btn-secondary btn-sm" data-action="add">Aggiungi un movimento</button>
+  <ul class="moves" aria-live="polite">
+    <li><span>Caffè</span><span class="num neg"><span aria-hidden="true">▼ </span>−1,30 €</span></li>
+    <li><span>Rimborso</span><span class="num pos"><span aria-hidden="true">▲ </span>+25,00 €</span></li>
+  </ul>
+</section>
+</div>
+</article>
+<article class="dir dir-grafite" id="dir-grafite" aria-labelledby="grafite-h">
+<div class="dir-in">
+<header class="dir-head">
+  <p class="eyebrow">Direzione 3</p>
+  <h2 id="grafite-h">Grafite</h2>
+  <p class="mood">Geometrica e morbida: grafite, viola elettrico, forme a pillola. Più carattere, sempre ordinata.</p>
+  <fieldset class="seg" data-scope="grafite">
+    <legend>Tema di questa colonna</legend>
+    <label><input type="radio" name="theme-grafite" value="system" checked> Sistema</label>
+    <label><input type="radio" name="theme-grafite" value="light"> Chiaro</label>
+    <label><input type="radio" name="theme-grafite" value="dark"> Scuro</label>
+  </fieldset>
+</header>
+
+<section aria-labelledby="grafite-type-h"><h3 id="grafite-type-h">Caratteri</h3>
+  <p class="specimen"><span class="spec-display">Aa</span><span class="spec-fig">1.234,56</span></p>
+  <p class="small">Space Grotesk per titoli e cifre, Manrope per il testo.</p>
+</section>
+
+<section aria-labelledby="grafite-col-h"><h3 id="grafite-col-h">Colori</h3>
+  <ul class="ramp" aria-label="Neutri"><li><span class="sw" style="background:var(--bg)"></span><span class="swl">Sfondo</span></li><li><span class="sw" style="background:var(--surface)"></span><span class="swl">Superficie</span></li><li><span class="sw" style="background:var(--surface2)"></span><span class="swl">Superficie 2</span></li><li><span class="sw" style="background:var(--line)"></span><span class="swl">Linea</span></li><li><span class="sw" style="background:var(--control)"></span><span class="swl">Bordo campi</span></li><li><span class="sw" style="background:var(--muted)"></span><span class="swl">Testo secondario</span></li><li><span class="sw" style="background:var(--fg)"></span><span class="swl">Testo</span></li></ul>
+<ul class="ramp" aria-label="Accento e valori">
+<li><span class="sw" style="background:var(--accent)"></span><span class="swl">Accento</span></li>
+<li><span class="sw" style="background:var(--pos)"></span><span class="swl">Entrate (+ ▲)</span></li>
+<li><span class="sw" style="background:var(--neg)"></span><span class="swl">Uscite (− ▼)</span></li>
+</ul>
+<ul class="ramp" aria-label="Grafici"><li><span class="sw" style="background:var(--chart-1)"></span><span class="swl">Serie 1</span></li><li><span class="sw" style="background:var(--chart-2)"></span><span class="swl">Serie 2</span></li><li><span class="sw" style="background:var(--chart-3)"></span><span class="swl">Serie 3</span></li><li><span class="sw" style="background:var(--chart-4)"></span><span class="swl">Serie 4</span></li><li><span class="sw" style="background:var(--chart-5)"></span><span class="swl">Serie 5</span></li><li><span class="sw" style="background:var(--chart-6)"></span><span class="swl">Serie 6</span></li></ul>
+  <h4>Come appaiono con il daltonismo</h4>
+  <div class="sim"><div class="simrow"><span class="simlabel">Visione tipica</span><div class="simsw" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div><div class="simrow"><span class="simlabel">Protanopia</span><div class="simsw" style="filter:url(#f-protan)" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div><div class="simrow"><span class="simlabel">Deuteranopia</span><div class="simsw" style="filter:url(#f-deutan)" aria-hidden="true">
+<span style="background:var(--accent)"></span><span style="background:var(--pos)"></span><span style="background:var(--neg)"></span>
+<i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg></i><i><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg></i>
+<span style="background:var(--chart-1)"></span><span style="background:var(--chart-2)"></span><span style="background:var(--chart-3)"></span><span style="background:var(--chart-4)"></span><span style="background:var(--chart-5)"></span><span style="background:var(--chart-6)"></span></div></div></div>
+<p class="note">Stessi colori simulati per chi distingue poco il rosso (protanopia) o il verde (deuteranopia). Ordine: accento, entrate, uscite, ok, attenzione, errore, 6 serie dei grafici. Lo stato non dipende mai dal solo colore: c’è sempre forma e parola.</p>
+</section>
+
+<section aria-labelledby="grafite-shape-h"><h3 id="grafite-shape-h">Forma e movimento</h3>
+  <p class="small">Card molto arrotondate (18 px), bottoni a pillola, ombre ampie e morbide in chiaro. Movimento più vivo: molla con un piccolo rimbalzo, sempre sotto i 400 ms.</p>
+</section>
+
+<section aria-labelledby="grafite-dash-h"><h3 id="grafite-dash-h">Esempio: cruscotto di money</h3>
+  <div class="card dash" data-view="overview">
+    <div class="dash-top">
+      <div>
+        <p class="label">Patrimonio</p>
+        <p class="hero"><span class="count" aria-hidden="true" data-value="48320.15">48.320,15</span><span class="cur" aria-hidden="true"> €</span><span class="sr-only" aria-live="polite">48.320,15 euro</span></p>
+        <p class="delta pos"><span aria-hidden="true">▲</span> +1,8% <span class="muted">questo mese</span></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="refresh">Aggiorna</button>
+    </div>
+    <svg class="spark" viewBox="0 0 280 64" role="img" aria-labelledby="grafite-spark-t"><title id="grafite-spark-t">Patrimonio negli ultimi 12 mesi: da 41,2 a 48,3 migliaia di euro, in crescita</title>
+<line x1="0" x2="280" y1="63" y2="63" stroke="var(--line)" stroke-width="1"/>
+<path d="M4 54 L29 50 L53 47 L78 48 L103 43 L128 38 L152 36 L177 31 L202 27 L227 23 L251 16 L276 11 L276 64 L4 64 Z" fill="var(--chart-1)" opacity=".10"/><path d="M4 54 L29 50 L53 47 L78 48 L103 43 L128 38 L152 36 L177 31 L202 27 L227 23 L251 16 L276 11" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="276" cy="11" r="4.5" fill="var(--chart-1)" stroke="var(--surface)" stroke-width="2"/></svg>
+    <div class="switch" role="group" aria-label="Vista del cruscotto">
+      <button type="button" class="tab" aria-pressed="true" data-view-to="overview">Panoramica</button>
+      <button type="button" class="tab" aria-pressed="false" data-view-to="moves">Movimenti</button>
+    </div>
+    <div class="views">
+      <div class="view view-overview">
+        <p class="label">Spese di dicembre · 1.625,00 €</p>
+        <svg class="stack" viewBox="0 0 300 16" preserveAspectRatio="none" role="img" aria-labelledby="grafite-stack-t"><title id="grafite-stack-t">Spese di dicembre per categoria, totale 1.625,00 euro: dettaglio nella legenda</title><rect x="0" y="0" width="147" height="16" fill="var(--chart-1)" rx="3"><title>Casa: 820,00 €</title></rect><rect x="149" y="0" width="74" height="16" fill="var(--chart-2)" ><title>Spesa: 410,00 €</title></rect><rect x="225" y="0" width="29" height="16" fill="var(--chart-3)" ><title>Trasporti: 160,00 €</title></rect><rect x="256" y="0" width="25" height="16" fill="var(--chart-4)" ><title>Svago: 140,00 €</title></rect><rect x="283" y="0" width="17" height="16" fill="var(--chart-5)"  rx="3"><title>Altro: 95,00 €</title></rect></svg>
+        <ul class="legend"><li><span class="key" style="background:var(--chart-1)" aria-hidden="true"></span><span class="lname">Casa</span><span class="lval">820,00 €</span></li><li><span class="key" style="background:var(--chart-2)" aria-hidden="true"></span><span class="lname">Spesa</span><span class="lval">410,00 €</span></li><li><span class="key" style="background:var(--chart-3)" aria-hidden="true"></span><span class="lname">Trasporti</span><span class="lval">160,00 €</span></li><li><span class="key" style="background:var(--chart-4)" aria-hidden="true"></span><span class="lname">Svago</span><span class="lval">140,00 €</span></li><li><span class="key" style="background:var(--chart-5)" aria-hidden="true"></span><span class="lname">Altro</span><span class="lval">95,00 €</span></li></ul>
+        <button type="button" class="btn btn-ghost btn-sm expander" aria-expanded="false" aria-controls="grafite-more">Mostra dettagli</button>
+        <div class="expand" id="grafite-more"><div class="expand-in" inert>
+          <p class="small">La casa pesa il 50% delle spese del mese. Rispetto a novembre la spesa è scesa di 38,20 €, i trasporti sono saliti di 12,00 €.</p>
+        </div></div>
+      </div>
+      <div class="view view-moves" hidden>
+        <table>
+          <caption class="sr-only">Ultimi movimenti</caption>
+          <thead><tr><th scope="col">Data</th><th scope="col">Descrizione</th><th scope="col" class="num">Importo</th></tr></thead>
+          <tbody>
+            <tr><td>12 dic</td><td>Stipendio <span class="badge">Entrate</span></td><td class="num pos"><span aria-hidden="true">▲ </span>+1.950,00 €</td></tr>
+            <tr><td>13 dic</td><td>Supermercato <span class="badge">Spesa</span></td><td class="num neg"><span aria-hidden="true">▼ </span>−42,90 €</td></tr>
+            <tr><td>14 dic</td><td>Abbonamento GTT <span class="badge">Trasporti</span></td><td class="num neg"><span aria-hidden="true">▼ </span>−38,00 €</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="grafite-cv-h"><h3 id="grafite-cv-h">Esempio: intestazione del CV</h3>
+  <div class="card cv">
+    <div class="avatar" aria-hidden="true">RR</div>
+    <div>
+      <p class="cv-name">Raoul Rondinella</p>
+      <p class="cv-role">Software engineer · Torino</p>
+      <p class="cv-links"><a href="https://raoulrondinella.dev">raoulrondinella.dev</a><a href="https://github.com/RR2000">github.com/RR2000</a></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="grafite-ctl-h"><h3 id="grafite-ctl-h">Bottoni e campi</h3>
+  <div class="row">
+    <button type="button" class="btn btn-primary">Salva</button>
+    <button type="button" class="btn btn-secondary">Annulla</button>
+    <button type="button" class="btn btn-ghost">Altro</button>
+    <button type="button" class="btn btn-primary" disabled>Disattivo</button>
+  </div>
+  <div class="row"><span class="btn btn-primary focus-demo" aria-hidden="true">Così appare il focus</span></div>
+  <div class="field">
+    <label for="grafite-amount">Importo</label>
+    <input id="grafite-amount" type="text" inputmode="decimal" value="42,90" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="grafite-cat">Categoria</label>
+    <select id="grafite-cat"><option>Spesa</option><option>Casa</option><option>Trasporti</option></select>
+  </div>
+  <div class="field">
+    <label for="grafite-iban">IBAN</label>
+    <input id="grafite-iban" type="text" value="IT60 X054" aria-invalid="true" aria-describedby="grafite-iban-err" autocomplete="off">
+    <p class="err-msg" id="grafite-iban-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg><span><strong>Errore:</strong> l’IBAN è troppo corto.</span></p>
+  </div>
+  <div class="field">
+    <label for="grafite-dis">Conto (non modificabile)</label>
+    <input id="grafite-dis" type="text" value="Conto principale" disabled>
+  </div>
+  <div class="field check"><input id="grafite-chk" type="checkbox" checked><label for="grafite-chk">Ricordami i pagamenti in scadenza</label></div>
+</section>
+
+<section aria-labelledby="grafite-badge-h"><h3 id="grafite-badge-h">Etichette</h3>
+  <p class="row">
+    <span class="badge">Spesa</span><span class="badge">Casa</span>
+    <span class="badge st st-ok"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pagato</span>
+    <span class="badge st st-warn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg>In scadenza</span>
+    <span class="badge st st-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg>Errore</span>
+    <span class="badge st st-info"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="var(--info-icon)" stroke-width="2"/><path d="M10 9v5" stroke="var(--info-icon)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="6" r="1.2" fill="var(--info-icon)"/></svg>Novità</span>
+  </p>
+</section>
+
+<section aria-labelledby="grafite-alert-h"><h3 id="grafite-alert-h">Avvisi</h3>
+  <div class="alert al-ok"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok-icon)"/><path d="M6 10.2l2.6 2.6L14.2 7" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><strong>Fatto:</strong> estratto conto importato, 124 movimenti.</p></div>
+  <div class="alert al-warn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l8.6 15.4H1.4z" fill="var(--warn-icon)" stroke="var(--warn-text)" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.2v4.6" stroke="var(--warn-text)" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="var(--warn-text)"/></svg><p><strong>Attenzione:</strong> la rata del condominio scade venerdì.</p></div>
+  <div class="alert al-err"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--err-icon)"/><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round"/></svg><p><strong>Errore:</strong> la banca non risponde. Riprovo tra 10 minuti.</p></div>
+</section>
+
+<section aria-labelledby="grafite-list-h"><h3 id="grafite-list-h">Movimento: elementi che entrano</h3>
+  <button type="button" class="btn btn-secondary btn-sm" data-action="add">Aggiungi un movimento</button>
+  <ul class="moves" aria-live="polite">
+    <li><span>Caffè</span><span class="num neg"><span aria-hidden="true">▼ </span>−1,30 €</span></li>
+    <li><span>Rimborso</span><span class="num pos"><span aria-hidden="true">▲ </span>+25,00 €</span></li>
+  </ul>
+</section>
+</div>
+</article>
+</main>
+<style>.dir-quiete{--font-display:'Inter', system-ui, sans-serif;--font-text:'Inter', system-ui, sans-serif;--font-figures:'IBM Plex Mono', ui-monospace, monospace;--radius-card:12px;--radius-ctl:10px;--radius-badge:999px;--head-weight:620;--head-tracking:-0.02em;--ease-press:linear(0, 0.034 1.2%, 0.131 2.5%, 0.286 4%, 0.484 5.8%, 0.683 7.9%, 0.841 10.1%, 0.944 12.4%, 1 14.9%, 1.021 17.5%, 1.02 20.6%, 1.007 26.3%, 1 33.6%, 0.999 46.9%, 1);--bg:#f5f6f8;--surface:#ffffff;--surface2:#eef0f3;--line:#e1e4e9;--control:#7a8291;--fg:#12161d;--muted:#545d6b;--accent:#1f5bd6;--accent-hover:#1a4cb5;--on-accent:#ffffff;--accent-soft:#e7eefc;--accent-text:#1f5bd6;--focus:#1f5bd6;--pos:#1f5bd6;--neg:#a8480a;--info-text:#1f5bd6;--info-bg:#e7eefc;--info-icon:#1f5bd6;--ok-text:#0b6b63;--ok-bg:#e1f3f0;--ok-icon:#128a7d;--warn-text:#7a5200;--warn-bg:#fcf1d6;--warn-icon:#b07a00;--err-text:#a12f0b;--err-bg:#fbe8e1;--err-icon:#a12f0b;--disabled-fg:#8f96a3;--disabled-bg:#eef0f3;--chart-1:#2f6fe4;--chart-2:#f07a2a;--chart-3:#10a99a;--chart-4:#e8a300;--chart-5:#7a56e0;--chart-6:#e0679d;--shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);--card-border:1px solid var(--line);color-scheme:light;}
+@media (prefers-color-scheme: dark){.dir-quiete:where(:not([data-theme="light"])){--bg:#0d1015;--surface:#151a21;--surface2:#1c222b;--line:#29303b;--control:#737c8d;--fg:#e7eaf0;--muted:#9aa3b1;--accent:#5b8cf6;--accent-hover:#7aa2fa;--on-accent:#0a0d12;--accent-soft:#17233b;--accent-text:#86a9ff;--focus:#86a9ff;--pos:#86a9ff;--neg:#f29a58;--info-text:#8fb2ff;--info-bg:#17233b;--info-icon:#6f99fb;--ok-text:#5fd3c4;--ok-bg:#0f2a28;--ok-icon:#2cc0ae;--warn-text:#f2c35b;--warn-bg:#2d2510;--warn-icon:#f2b632;--err-text:#ffa587;--err-bg:#35170e;--err-icon:#e0643a;--disabled-fg:#5f6776;--disabled-bg:#1c222b;--chart-1:#4d86f0;--chart-2:#e66d22;--chart-3:#14a898;--chart-4:#c08805;--chart-5:#9277ec;--chart-6:#e05a92;--shadow:none;--card-border:1px solid var(--line);color-scheme:dark;}}
+.dir-quiete[data-theme="dark"]{--bg:#0d1015;--surface:#151a21;--surface2:#1c222b;--line:#29303b;--control:#737c8d;--fg:#e7eaf0;--muted:#9aa3b1;--accent:#5b8cf6;--accent-hover:#7aa2fa;--on-accent:#0a0d12;--accent-soft:#17233b;--accent-text:#86a9ff;--focus:#86a9ff;--pos:#86a9ff;--neg:#f29a58;--info-text:#8fb2ff;--info-bg:#17233b;--info-icon:#6f99fb;--ok-text:#5fd3c4;--ok-bg:#0f2a28;--ok-icon:#2cc0ae;--warn-text:#f2c35b;--warn-bg:#2d2510;--warn-icon:#f2b632;--err-text:#ffa587;--err-bg:#35170e;--err-icon:#e0643a;--disabled-fg:#5f6776;--disabled-bg:#1c222b;--chart-1:#4d86f0;--chart-2:#e66d22;--chart-3:#14a898;--chart-4:#c08805;--chart-5:#9277ec;--chart-6:#e05a92;--shadow:none;--card-border:1px solid var(--line);color-scheme:dark;}
+.dir-carta{--font-display:'Newsreader', Georgia, serif;--font-text:'Source Sans 3', system-ui, sans-serif;--font-figures:'Newsreader', Georgia, serif;--radius-card:4px;--radius-ctl:4px;--radius-badge:4px;--head-weight:560;--head-tracking:-0.01em;--ease-press:cubic-bezier(0.2, 0, 0, 1);--bg:#f6f3ee;--surface:#fffdf8;--surface2:#efebe3;--line:#e2dcd0;--control:#7e7669;--fg:#1d1b17;--muted:#5c564c;--accent:#0b6e69;--accent-hover:#085a56;--on-accent:#ffffff;--accent-soft:#e0efec;--accent-text:#0b6e69;--focus:#0b6e69;--pos:#2558c4;--neg:#a8480a;--info-text:#2558c4;--info-bg:#e6edfa;--info-icon:#2558c4;--ok-text:#0b6e69;--ok-bg:#e0efec;--ok-icon:#118a7e;--warn-text:#7a5200;--warn-bg:#faefd4;--warn-icon:#ad7500;--err-text:#9e300d;--err-bg:#f8e6df;--err-icon:#9e300d;--disabled-fg:#9a9286;--disabled-bg:#efebe3;--chart-1:#13998e;--chart-2:#e0782d;--chart-3:#3d72d9;--chart-4:#d99a07;--chart-5:#8a5fd1;--chart-6:#d4668f;--shadow:none;--card-border:1px solid var(--line);color-scheme:light;}
+@media (prefers-color-scheme: dark){.dir-carta:where(:not([data-theme="light"])){--bg:#12110f;--surface:#1b1916;--surface2:#24211d;--line:#34302a;--control:#7e7669;--fg:#ede8de;--muted:#a8a093;--accent:#45b5aa;--accent-hover:#62c6bc;--on-accent:#0a1110;--accent-soft:#11292a;--accent-text:#5fc6bb;--focus:#5fc6bb;--pos:#8fb2ff;--neg:#f29a58;--info-text:#8fb2ff;--info-bg:#1a2336;--info-icon:#6f99fb;--ok-text:#5fc6bb;--ok-bg:#11292a;--ok-icon:#2fb3a6;--warn-text:#f0c25e;--warn-bg:#2c2410;--warn-icon:#efb436;--err-text:#ffa587;--err-bg:#34170f;--err-icon:#dd6440;--disabled-fg:#6a6359;--disabled-bg:#24211d;--chart-1:#1aa497;--chart-2:#de7230;--chart-3:#4f83e8;--chart-4:#c08a0e;--chart-5:#9a76e2;--chart-6:#dc5f92;--shadow:none;--card-border:1px solid var(--line);color-scheme:dark;}}
+.dir-carta[data-theme="dark"]{--bg:#12110f;--surface:#1b1916;--surface2:#24211d;--line:#34302a;--control:#7e7669;--fg:#ede8de;--muted:#a8a093;--accent:#45b5aa;--accent-hover:#62c6bc;--on-accent:#0a1110;--accent-soft:#11292a;--accent-text:#5fc6bb;--focus:#5fc6bb;--pos:#8fb2ff;--neg:#f29a58;--info-text:#8fb2ff;--info-bg:#1a2336;--info-icon:#6f99fb;--ok-text:#5fc6bb;--ok-bg:#11292a;--ok-icon:#2fb3a6;--warn-text:#f0c25e;--warn-bg:#2c2410;--warn-icon:#efb436;--err-text:#ffa587;--err-bg:#34170f;--err-icon:#dd6440;--disabled-fg:#6a6359;--disabled-bg:#24211d;--chart-1:#1aa497;--chart-2:#de7230;--chart-3:#4f83e8;--chart-4:#c08a0e;--chart-5:#9a76e2;--chart-6:#dc5f92;--shadow:none;--card-border:1px solid var(--line);color-scheme:dark;}
+.dir-grafite{--font-display:'Space Grotesk', system-ui, sans-serif;--font-text:'Manrope', system-ui, sans-serif;--font-figures:'Space Grotesk', system-ui, sans-serif;--radius-card:18px;--radius-ctl:999px;--radius-badge:999px;--head-weight:600;--head-tracking:-0.02em;--ease-press:linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.077 23.1%, 1.089 26.3%, 1.071 30.4%, 1.019 38.5%, 0.996 45.9%, 0.991 54.4%, 1.001 79.4%, 1);--bg:#f3f3f6;--surface:#ffffff;--surface2:#ececf1;--line:#dfdfe6;--control:#7a7987;--fg:#16151b;--muted:#57556a;--accent:#5a3fd8;--accent-hover:#4a31bb;--on-accent:#ffffff;--accent-soft:#eeebfd;--accent-text:#5a3fd8;--focus:#5a3fd8;--pos:#2559c9;--neg:#a8480a;--info-text:#2559c9;--info-bg:#e7edfb;--info-icon:#2559c9;--ok-text:#0b6b63;--ok-bg:#e1f3f0;--ok-icon:#128a7d;--warn-text:#7a5200;--warn-bg:#fcf1d6;--warn-icon:#b07a00;--err-text:#a12f0b;--err-bg:#fbe8e1;--err-icon:#a12f0b;--disabled-fg:#8f8d9c;--disabled-bg:#ececf1;--media:#ebe8e3;--chart-1:#787ffa;--chart-2:#64470e;--chart-3:#109d7b;--chart-4:#f4421d;--chart-5:#012ecc;--chart-6:#8f0383;--shadow:0 2px 4px rgba(20,18,40,.05), 0 12px 32px rgba(20,18,40,.08);--card-border:1px solid transparent;color-scheme:light;}
+@media (prefers-color-scheme: dark){.dir-grafite:where(:not([data-theme="light"])){--bg:#0e0e12;--surface:#17171d;--surface2:#1f1f27;--line:#2d2d37;--control:#75747f;--fg:#ececf2;--muted:#a3a1b0;--accent:#9a86ff;--accent-hover:#b0a1ff;--on-accent:#110d24;--accent-soft:#221d3d;--accent-text:#b0a1ff;--focus:#b0a1ff;--pos:#8fb2ff;--neg:#f29a58;--info-text:#8fb2ff;--info-bg:#18213a;--info-icon:#6f99fb;--ok-text:#5fd3c4;--ok-bg:#0f2a28;--ok-icon:#2cc0ae;--warn-text:#f2c35b;--warn-bg:#2d2510;--warn-icon:#f2b632;--err-text:#ffa587;--err-bg:#35170e;--err-icon:#e0643a;--disabled-fg:#62616d;--disabled-bg:#1f1f27;--media:#26252d;--chart-1:#b69afc;--chart-2:#8a5a18;--chart-3:#54e8bd;--chart-4:#fd923e;--chart-5:#0559f3;--chart-6:#c1009e;--shadow:inset 0 1px 0 rgba(255,255,255,.06);--card-border:1px solid var(--line);color-scheme:dark;}}
+.dir-grafite[data-theme="dark"]{--bg:#0e0e12;--surface:#17171d;--surface2:#1f1f27;--line:#2d2d37;--control:#75747f;--fg:#ececf2;--muted:#a3a1b0;--accent:#9a86ff;--accent-hover:#b0a1ff;--on-accent:#110d24;--accent-soft:#221d3d;--accent-text:#b0a1ff;--focus:#b0a1ff;--pos:#8fb2ff;--neg:#f29a58;--info-text:#8fb2ff;--info-bg:#18213a;--info-icon:#6f99fb;--ok-text:#5fd3c4;--ok-bg:#0f2a28;--ok-icon:#2cc0ae;--warn-text:#f2c35b;--warn-bg:#2d2510;--warn-icon:#f2b632;--err-text:#ffa587;--err-bg:#35170e;--err-icon:#e0643a;--disabled-fg:#62616d;--disabled-bg:#1f1f27;--media:#26252d;--chart-1:#b69afc;--chart-2:#8a5a18;--chart-3:#54e8bd;--chart-4:#fd923e;--chart-5:#0559f3;--chart-6:#c1009e;--shadow:inset 0 1px 0 rgba(255,255,255,.06);--card-border:1px solid var(--line);color-scheme:dark;}</style>
+<script>
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion');
+const vt=(fn)=>{if(document.startViewTransition&&!reduce())document.startViewTransition(fn);else fn();};
+// per-column theme
+document.querySelectorAll('.seg').forEach(fs=>fs.addEventListener('change',e=>{const art=document.getElementById('dir-'+fs.dataset.scope);vt(()=>{e.target.value==='system'?art.removeAttribute('data-theme'):art.setAttribute('data-theme',e.target.value)});}));
+// global controls
+document.querySelectorAll('input[name=all-theme]').forEach(r=>r.addEventListener('change',()=>{const v=r.value;vt(()=>{
+  document.documentElement.toggleAttribute('data-page',v!=='system');if(v!=='system')document.documentElement.dataset.page=v;
+  document.querySelectorAll('.dir').forEach(a=>{v==='system'?a.removeAttribute('data-theme'):a.setAttribute('data-theme',v);const id=a.id.slice(4);const x=a.querySelector('input[name=theme-'+id+'][value='+v+']');if(x)x.checked=true;});});}));
+document.querySelectorAll('input[name=sim]').forEach(r=>r.addEventListener('change',()=>{document.querySelector('main').style.filter=r.value==='none'?'':'url(#f-'+r.value+')';}));
+document.getElementById('rm').addEventListener('change',e=>document.documentElement.classList.toggle('reduce-motion',e.target.checked));
+const fmt=v=>v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'});
+// deep links: #theme=dark&sim=protan&motion=reduced (handy to share a view)
+const q=new URLSearchParams(location.hash.slice(1));
+if(q.get('theme')){const r=document.querySelector('input[name=all-theme][value='+q.get('theme')+']');if(r){r.checked=true;r.dispatchEvent(new Event('change'));}}
+if(q.get('sim')){const r=document.querySelector('input[name=sim][value='+q.get('sim')+']');if(r){r.checked=true;r.dispatchEvent(new Event('change'));}}
+if(q.get('motion')==='reduced'){const r=document.getElementById('rm');r.checked=true;r.dispatchEvent(new Event('change'));}
+document.querySelectorAll('.dir').forEach(art=>{
+  // count to the new value (max 400 ms, instant with reduced motion)
+  const c=art.querySelector('.count'),live=art.querySelector('.hero .sr-only');let up=true;
+  art.querySelector('[data-action=refresh]').addEventListener('click',()=>{const from=+c.dataset.value;const to=up?from+590.25:from-590.25;up=!up;c.dataset.value=to;live.textContent=fmt(to)+' euro';
+    if(reduce()){c.textContent=fmt(to);return;}const t0=performance.now(),D=400;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);c.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+  // overview / movements: same-document view transition where supported
+  const views=art.querySelector('.views');
+  art.querySelectorAll('[data-view-to]').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.viewTo;views.style.setProperty('--vt-name','views-'+art.id);
+    vt(()=>{art.querySelectorAll('[data-view-to]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));art.querySelector('.view-overview').hidden=to!=='overview';art.querySelector('.view-moves').hidden=to!=='moves';});}));
+  // card that expands to its detail
+  const ex=art.querySelector('.expander'),panel=art.querySelector('.expand'),inner=panel.firstElementChild;
+  ex.addEventListener('click',()=>{const open=ex.getAttribute('aria-expanded')!=='true';ex.setAttribute('aria-expanded',String(open));ex.textContent=open?'Nascondi dettagli':'Mostra dettagli';panel.classList.toggle('open',open);inner.inert=!open;});
+  // list items entering
+  const items=[['Pizza','neg','−18,50'],['Bonifico da Marco','pos','+40,00'],['Benzina','neg','−55,00'],['Cashback','pos','+3,20']];let i=0;
+  art.querySelector('[data-action=add]').addEventListener('click',()=>{const [n,k,v]=items[i++%items.length];const li=document.createElement('li');li.className='enter';
+    li.innerHTML='<span>'+n+'</span><span class="num '+k+'"><span aria-hidden="true">'+(k==='pos'?'▲ ':'▼ ')+'</span>'+v+' €</span>';const ul=art.querySelector('.moves');ul.prepend(li);while(ul.children.length>5)ul.lastElementChild.remove();});
+});
+</script>
+</body>
+</html>

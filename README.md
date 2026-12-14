@@ -28,6 +28,21 @@ tokens/*.json  (W3C design tokens format, light + dark)
 - **Versioned**: consumers pin a version (`v1.2.0`) and update through a pull request, so no site changes look by
   surprise.
 
+## New site checklist
+
+1. Import `tokens.css`, then `base.css` (today in `explorations/`, later in `css/`), with the fonts in `fonts/`.
+2. Light/dark: nothing to do, it follows the system; only a user switch sets `data-theme` on `<html>`.
+3. Use the base components (`ds-card`, `ds-stat`, `ds-btn`, `ds-chip`, `ds-badge`, `ds-table`, `ds-list`,
+   `ds-media-card`, `ds-disclosure`, `ds-field`, `ds-alert`, `ds-empty`, `ds-prose`, `ds-chart`). Something missing
+   becomes a generic component here, never a one-off style in the site. Token names stay semantic and product-neutral.
+4. Mono (`font.family.mono`, JetBrains Mono) only for figures that get compared, identifiers and technical values,
+   code and the small `label-eyebrow` over a figure; text, headings, buttons and numbers inside sentences stay in
+   Manrope. Full rule in `explorations/README.md`.
+5. Accent and logo: the monogram `explorations/mark.svg`; the accent colours are still a proposal (variants A and B in
+   `explorations/README.md`).
+
 ## Status
 
-Exploring the visual identity (`explorations/`). Tokens and the build come next.
+Exploring the visual identity (`explorations/`): Grafite v2 is the base (`explorations/grafite.html`); the accent
+colour (variant A or B) is still to choose. Tokens in the
+W3C format and the build come next.
