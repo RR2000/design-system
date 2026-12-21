@@ -17,6 +17,8 @@ const oklab = ([r, g, b]) => {
   return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
     0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
 };
+// OKLCH of a colour, for the lightness band and chroma floor of the chart slots.
+export const oklch = (h) => { const [L, a, b] = oklab(hex(h).map(lin)); return { L, C: Math.hypot(a, b), h: (Math.atan2(b, a) * 180 / Math.PI + 360) % 360 }; };
 const seen = (h, vision) => {
   let v = hex(h).map(lin); const x = cvd[vision];
   if (x) v = [0, 1, 2].map((i) => Math.min(1, Math.max(0, x[i * 3] * v[0] + x[i * 3 + 1] * v[1] + x[i * 3 + 2] * v[2])));

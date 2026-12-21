@@ -4,9 +4,9 @@
    badge, table, list, media card, disclosure, field, alert, empty state, prose, avatar, chart, spinner, enter animation.
    Type rule: Space Grotesk (display) only from 20 px up (h1, h2, .ds-display); smaller titles are Manrope 700. */
 
-@font-face{font-family:'Manrope';src:url('fonts/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
-@font-face{font-family:'JetBrains Mono';src:url('fonts/jetbrains-mono.woff2') format('woff2');font-weight:100 800;font-display:swap}
+@font-face{font-family:'Manrope';src:url('../fonts/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('../fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('../fonts/jetbrains-mono.woff2') format('woff2');font-weight:100 800;font-display:swap}
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -111,22 +111,17 @@ kbd{font-size:.85em;padding:.05em .45em;border:1px solid var(--color-border-cont
 .ds-table th.ds-num{white-space:nowrap}
 .ds-table__sub{display:block;font-size:.82rem;color:var(--color-text-muted)}
 
-/* List: rows with a leading icon, a title and meta, a trailing value or badge. Narrow containers stack the trail. */
-.ds-list{list-style:none;margin:0;padding:0;container-type:inline-size}
-.ds-list__item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-1) var(--space-3);align-items:center;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border)}
+/* List: rows with a leading icon, a title and meta, a trailing value or badge. When the row is narrow the trail wraps
+   under the text (flex-wrap, no container query: Chrome 159 drops descendant styles inside a size container). */
+.ds-list{list-style:none;margin:0;padding:0}
+.ds-list__item{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-3);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border)}
 .ds-list__item:last-child{border-bottom:0}
-.ds-list__item--plain{grid-template-columns:minmax(0,1fr) auto}
-.ds-list__lead{display:grid;place-items:center;color:var(--color-text-muted)}
+.ds-list__lead{display:grid;place-items:center;flex:none;color:var(--color-text-muted)}
 .ds-list__lead svg{width:1.25rem;height:1.25rem}
-.ds-list__main{min-width:0}
+.ds-list__main{flex:1 1 12rem;min-width:0}
 .ds-list__title{margin:0;font-weight:600;overflow-wrap:anywhere}
 .ds-list__meta{margin:0;font-size:var(--font-size-small);color:var(--color-text-muted);overflow-wrap:anywhere}
-.ds-list__trail{justify-self:end;text-align:right}
-@container (max-width: 22rem){
-  .ds-list__item{grid-template-columns:auto minmax(0,1fr)}
-  .ds-list__item--plain{grid-template-columns:minmax(0,1fr)}
-  .ds-list__trail{grid-column:-2;justify-self:start;text-align:left}
-}
+.ds-list__trail{flex:none;margin-left:auto;text-align:right}
 
 /* Media card: an image (photo) with a caption. The frame stays neutral so photos keep their own colours. */
 .ds-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8rem),1fr));gap:var(--space-3);list-style:none;margin:0;padding:0}
